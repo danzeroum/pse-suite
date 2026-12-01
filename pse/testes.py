@@ -765,7 +765,7 @@ FAMILIAS = (
      "O que a suite promete ao consumidor, e o que ela promete ao ALVO: "
      "passivo que emita uma requisicao a mais reprova.",
      ["test_contrato.py", "test_trabalho_a.py", "test_trabalho_b.py",
-      "test_alvo_local.py"]),
+      "test_alvo_local.py", "test_sarif.py"]),
     ("cobertura", "Cobertura honesta",
      "A fachada e o inimigo: os estados nao colapsam, `pulado` nao vira "
      "auditado, arquivo ilegivel nao apaga o veredito dos demais.",
