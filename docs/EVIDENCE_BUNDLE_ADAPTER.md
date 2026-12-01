@@ -13,11 +13,10 @@ O adapter converte um laudo no formato `laudo-pse-1.0` em um `evidence-bundle/v1
 
 ## Como usar
 
-CLI via módulo (a integração `pse evidence-bundle` no `pse/cli.py` segue
-pendente — veja Limitações):
+CLI integrada (v0.21.0):
 
 ```bash
-python -m pse.adapters.evidence_bundle_v1 \
+pse evidence-bundle \
   --input-laudo laudo-pse.json \
   --context assurance-context.json \
   --output pse-evidence-bundle.json
@@ -86,8 +85,10 @@ O adapter usa `pse.sanitize.sanitizar()` e `sanitizar_finding()` da PSE:
 
 1. **Não valida catalog_hash contra o real** — o adapter não tem acesso à PSE em runtime
 2. **Não produz PSE-DEP-*** — a release v0.3.0 não emite estas assertions
-3. **Capabilities hardcoded** — `CHECK_CAPABILITIES` é um dict fixo; deveria vir do catálogo
-4. **Sem CLI integrada** — `pse evidence-bundle` ainda não está no `pse/cli.py` principal
+3. ~~Capabilities hardcoded~~ — **resolvido na v0.21.0**: a capability vem de
+   `pse/data/checks-catalog.yaml` (58/58). Check sem capability, ou fora do
+   catálogo, derruba o adapter (nunca `unknown.unknown`).
+4. ~~Sem CLI integrada~~ — **resolvido na v0.21.0**: `pse evidence-bundle`.
 5. **Não publica release v0.4.0** — Sprint 6 é piloto local
 
 ## Estados

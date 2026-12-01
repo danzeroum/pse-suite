@@ -18,9 +18,18 @@ externo e versionado consumido pela harness de `danzeroum/project`.
 | Segurança | `pse_security` | S-01 BOLA/IDOR · S-02 rate limit · S-03 PII em erro · S-04 terceiro sem DPA · S-05 payload de egresso · S-06 credencial hardcoded · S-07 finalidade e log · S-08 transferência internacional |
 | Ética | `pse_ethics` | E-00 escopo · E-01 explicação · E-02 decision log · E-03 contestação · E-04 rota humana · E-05 proxy de discriminação · E-06 disparidade · E-07 Model Card · **E-08 lineage** · E-09 kill switch · E-10 incerteza · **E-11 PII em prompt de LLM** · **E-12 derivado tratado como anônimo** · **E-13 dependência que exfiltra** |
 
-**33 de 33.** O catálogo do plano está inteiro implementado — `checks_previstos`
-sai vazio no laudo, e o campo continua lá: sumir com ele faria o consumidor
-perder a diferença entre "nenhum pendente" e "esta versão nem sabe responder isso".
+**58 de 58.** O catálogo (`pse/data/checks-catalog.yaml`) tem **58 checks, todos
+implementados** — 33 do plano original (tabela acima) mais os 25 dos domínios
+frontend, IA e dados que vieram depois (P-13..P-20, P-22..P-24, S-09..S-22).
+`checks_previstos` sai vazio no laudo, e o campo continua lá: sumir com ele
+faria o consumidor perder a diferença entre "nenhum pendente" e "esta versão
+nem sabe responder isso". A tabela acima lista o núcleo; o catálogo é a lista
+autoritativa. Implementado não é auditado: veja "16 dos 58" mais adiante.
+
+Todo check carrega uma **`capability`** — identificador estável do *fato* que
+ele verifica (ex.: `privacy.log-pii-masking`). É o que o `evidence-bundle`
+emite e o que camadas externas referenciam. A suíte **não cita normas
+(ISO/NIST) nos checks**: emite fatos; a tradução vive fora dela.
 
 ### Os quatro últimos: IA, cadeia de terceiros e rastreabilidade
 

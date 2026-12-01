@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://danzeroum.github.io/pse-suite/schemas/checks-catalog-1.0.json",
+  "title": "Catalogo dos checks da PSE Suite (pse/data/checks-catalog.yaml)",
+  "description": "Nao confundir com catalog-1.0.json (catalogo de dados do CONSUMIDOR, P-04). Este valida o catalogo de CHECKS da propria suite. `capability` e obrigatoria e estavel.",
+  "type": "object",
+  "required": ["checks"],
+  "properties": {
+    "checks": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[PSE]-[0-9]{2}$"},
+      "additionalProperties": {"$ref": "#/$defs/check"}
+    }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "required": ["pack", "domain", "titulo", "capability", "base_legal", "modo", "status"],
+      "properties": {
+        "pack": {"enum": ["privacy", "security", "ethics"]},
+        "domain": {"type": "array", "minItems": 1,
+                   "items": {"enum": ["frontend", "api", "backend", "data", "ai"]}},
+        "titulo": {"type": "string", "minLength": 1},
+        "capability": {
+          "type": "string",
+          "pattern": "^(privacy|security|ethics)\\.[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Fato verificado, estavel, unico por check. Nunca cita norma."
+        },
+        "base_legal": {"type": "string", "minLength": 1},
+        "modo": {"enum": ["inventory", "passive", "active"]},
+        "status": {"enum": ["implementado", "previsto-fase-2", "previsto-fase-3"]}
+      }
+    }
+  }
+}
