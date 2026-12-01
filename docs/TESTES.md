@@ -12,7 +12,7 @@ produto; a segunda e a garantia de que o produto nao mente.
 | Camada | O que e | Quantidade | Onde vive | Contra quem roda |
 |---|---|---|---|---|
 | **A — Checks** | O que a PSE audita num alvo | **58** checks | `pse/checks/**` | O sistema auditado |
-| **B — Testes** | O que prova que os checks funcionam | **674** funcoes / **745+** casos | `tests/**` | A propria PSE |
+| **B — Testes** | O que prova que os checks funcionam | **694** funcoes / **769+** casos | `tests/**` | A propria PSE |
 
 ---
 
@@ -155,9 +155,9 @@ Emitem `CRITICO`: `E-04`, `E-11`, `P-01`, `P-07`, `P-08`, `P-11`, `P-13`, `P-14`
 
 ---
 
-# Camada B — os 674 testes da suite
+# Camada B — os 694 testes da suite
 
-34 arquivos com teste (10427 linhas), mais 2 auxiliares (`conftest.py`, `helpers_alvo.py`). Divididos por **familia de garantia**, nao por ordem alfabetica.
+35 arquivos com teste (10673 linhas), mais 2 auxiliares (`conftest.py`, `helpers_alvo.py`). Divididos por **familia de garantia**, nao por ordem alfabetica.
 
 ## B.1 As familias
 
@@ -165,7 +165,7 @@ Emitem `CRITICO`: `E-04`, `E-11`, `P-01`, `P-07`, `P-08`, `P-11`, `P-13`, `P-14`
 |---|---|---|---|
 | Um arquivo por pacote de checks | 8 | 223 | 243 |
 | Camada dinamica — o navegador | 4 | 101 | 114 |
-| Contrato e autorizacao | 4 | 68 | 84 |
+| Contrato e autorizacao | 5 | 88 | 108 |
 | Cobertura honesta | 3 | 54 | 59 |
 | A regua e o catalogo (D-13) | 4 | 68 | 75 |
 | Provas negativas — o gate tem de morder | 6 | 91 | 91 |
@@ -198,7 +198,7 @@ O que so existe com a aplicacao no ar. `NetworkLog` fabricado verde nao prova ob
 | `test_navegador.py` | 20 | 30 | `mordida`, `parametrize`, `pse_dinamico`, `pse_navegador` | O MOTOR da camada dinâmica — antes de qualquer check existir. |
 | `test_superficie_dinamica.py` | 19 | 19 | — | A camada dinamica observa UMA superficie, e o laudo tem de dizer qual. |
 
-## B.4 Contrato e autorizacao — 68 funcoes
+## B.4 Contrato e autorizacao — 88 funcoes
 
 O que a suite promete ao consumidor, e o que ela promete ao ALVO: passivo que emita uma requisicao a mais reprova.
 
@@ -206,6 +206,7 @@ O que a suite promete ao consumidor, e o que ela promete ao ALVO: passivo que em
 |---|---|---|---|---|
 | `test_alvo_local.py` | 6 | 12 | `parametrize` | Os dois defeitos que so o primeiro alvo local VIVO revelou. |
 | `test_contrato.py` | 18 | 18 | `mordida` | D-04, D-05, D-06, D-07 — o contrato com o consumidor. |
+| `test_sarif.py` | 20 | 24 | `parametrize` | Fase 2 (v0.21.0): exportador SARIF 2.1.0. |
 | `test_trabalho_a.py` | 28 | 38 | `mordida`, `parametrize`, `pse_ethics`, `pse_privacy`, `pse_security` | Fase 2 — Trabalho A. O teste que mais importa e o que conta requisicoes. |
 | `test_trabalho_b.py` | 16 | 16 | `mordida`, `pse_ethics`, `pse_privacy`, `pse_security` | Trabalho B contra fixture com violacoes + contrato de veredito. |
 
@@ -327,6 +328,6 @@ cobra dos alvos.
 > Tudo acima desta marca e comparado byte a byte pela trava de CI.
 > O que vier abaixo dela e volatil de proposito e nao reprova merge.
 
-- pacote: `pse-suite 0.21.0`
+- pacote: `pse-suite 0.22.0`
 - regenerar: `python -m pse.testes > docs/TESTES.md`
 - regenerar indice: `python -m pse.testes --indice > docs/INDICE-DE-TESTES.md`
