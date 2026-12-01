@@ -149,7 +149,22 @@ def _cmd_manifesto() -> int:
     return 0 if prova["ok"] else EXIT_VIOLACAO_CRITICA
 
 
+# Subcomandos que operam sobre um laudo ja emitido (nao auditam nada). Ficam
+# fora do parser plano para nao mexer no contrato de flags do `pse --path`.
+def _subcomando(nome: str):
+    if nome == "evidence-bundle":
+        from pse.adapters import evidence_bundle_v1
+        return evidence_bundle_v1.main
+    return None
+
+
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and not argv[0].startswith("-"):
+        destino = _subcomando(argv[0])
+        if destino is None:
+            return _erro(f"subcomando desconhecido: {argv[0]!r}")
+        return destino(argv[1:])
     ap = argparse.ArgumentParser(prog="pse")
     ap.add_argument("--path", help="repositorio consumidor")
     ap.add_argument("--packs", default=None,

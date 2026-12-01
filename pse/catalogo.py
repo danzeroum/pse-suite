@@ -51,6 +51,16 @@ def base_legal(check_id: str):
     return meta(check_id).get("base_legal")
 
 
+def capability(check_id: str):
+    """Identificador estavel do fato que o check verifica (ou None)."""
+    return meta(check_id).get("capability")
+
+
+def capabilities() -> dict:
+    """check_id -> capability, para todo o catalogo."""
+    return {cid: m.get("capability") for cid, m in sorted(CATALOGO.items())}
+
+
 def prefixo(check_id: str) -> str:
     return str(check_id).split("-")[0]
 

@@ -22,6 +22,12 @@
 # quer `--pilar privacy` atravessando todos os estratos. A matriz serve aos
 # dois sem duplicar check nenhum.
 #
+# `capability` e o identificador ESTAVEL do fato que o check verifica
+# (<pilar>.<fato-em-kebab-case>), unico por check. E o que o evidence-bundle
+# emite e o que camadas externas (controles comuns) referenciam. Renomear uma
+# capability e quebra de contrato: exige bump e nota no MANIFESTO. A suite NAO
+# cita norma externa aqui — emite fatos; a traducao vive fora dela.
+#
 # `modo` diz onde o check pode rodar (contrato de autorizacao, COMO-ADOTAR §5):
 #   inventory — Trabalho B, sem rede, agente pode disparar
 #   passive   — Trabalho A somente-leitura, com a propria identidade
@@ -36,6 +42,7 @@ checks:
     pack: privacy
     domain: [backend]
     titulo: PII em logs/prints sem mascaramento
+    capability: privacy.log-pii-masking
     base_legal: LGPD Art. 46
     tipo: estatico
     modo: inventory
@@ -56,6 +63,7 @@ checks:
     pack: privacy
     domain: [data]
     titulo: Retencao declarada sem job de purga
+    capability: privacy.retention-purge-job
     base_legal: LGPD Art. 15-16
     tipo: estatico
     modo: inventory
@@ -81,6 +89,7 @@ checks:
     pack: privacy
     domain: [data]
     titulo: Soft-delete sem eliminacao fisica / crypto-shredding
+    capability: privacy.soft-delete-elimination
     base_legal: LGPD Art. 18 VI
     tipo: estatico
     modo: inventory
@@ -97,6 +106,7 @@ checks:
     pack: privacy
     domain: [data]
     titulo: Catalogo vivo de dados
+    capability: privacy.data-catalog-liveness
     base_legal: LGPD Art. 37
     tipo: estatico
     modo: inventory
@@ -119,6 +129,7 @@ checks:
     pack: privacy
     domain: [api]
     titulo: Minimizacao por jornada — DTO rejeita campo fora da allowlist
+    capability: privacy.dto-minimization
     base_legal: LGPD Art. 6o III
     tipo: estatico+runtime
     modo: active
@@ -139,6 +150,7 @@ checks:
     pack: privacy
     domain: [backend]
     titulo: Pseudonimizacao com chave segregada
+    capability: privacy.pseudonymization-key-segregation
     base_legal: LGPD Art. 46
     tipo: estatico
     modo: inventory
@@ -154,6 +166,7 @@ checks:
     pack: privacy
     domain: [api, data]
     titulo: Consentimento granular por finalidade, opt-in, com registro
+    capability: privacy.consent-granularity
     base_legal: LGPD Art. 7o-8o
     tipo: estatico+runtime
     modo: active
@@ -174,6 +187,7 @@ checks:
     pack: privacy
     domain: [data]
     titulo: Dado sensivel nunca com base legal legitimo interesse
+    capability: privacy.sensitive-legal-basis
     base_legal: LGPD Art. 11
     tipo: estatico
     modo: inventory
@@ -199,6 +213,7 @@ checks:
     pack: privacy
     domain: [data, api]
     titulo: k-anonimato em agregacoes de BI
+    capability: privacy.k-anonymity
     base_legal: reidentificacao
     tipo: estatico+runtime
     modo: active
@@ -219,6 +234,7 @@ checks:
     pack: privacy
     domain: [api]
     titulo: Portabilidade — endpoint de exportacao existe e responde
+    capability: privacy.portability-endpoint
     base_legal: LGPD Art. 18 V
     tipo: runtime
     modo: active
@@ -239,6 +255,7 @@ checks:
     pack: privacy
     domain: [api]
     titulo: Oraculo de existencia — 403 vs 404 distinguivel
+    capability: privacy.oracle-resource
     base_legal: profiling
     tipo: estatico+runtime
     modo: active
@@ -265,6 +282,7 @@ checks:
     pack: security
     domain: [api]
     titulo: BOLA/IDOR — recurso de titular sem assertOwnership
+    capability: security.bola-idor
     base_legal: OWASP API1
     tipo: estatico+runtime
     modo: active
@@ -285,6 +303,7 @@ checks:
     pack: security
     domain: [api]
     titulo: Rate limit + paginacao por cursor (anti-extracao em massa)
+    capability: security.rate-limit
     base_legal: OWASP API4
     tipo: runtime
     modo: active
@@ -305,6 +324,7 @@ checks:
     pack: security
     domain: [api]
     titulo: Erros e webhooks sem PII no payload
+    capability: security.pii-in-error
     base_legal: LGPD Art. 46
     tipo: estatico+runtime
     modo: passive
@@ -325,6 +345,7 @@ checks:
     pack: security
     domain: [backend]
     titulo: Manifesto de terceiros — host externo registrado com DPA
+    capability: security.third-party-dpa
     base_legal: LGPD Art. 39
     tipo: estatico
     modo: inventory
@@ -344,6 +365,7 @@ checks:
     pack: security
     domain: [backend, data]
     titulo: Payload minimo de egresso — schema por destino, PII proibida
+    capability: security.egress-payload
     base_legal: LGPD Art. 6o III
     tipo: estatico+runtime
     modo: active
@@ -364,6 +386,7 @@ checks:
     pack: security
     domain: [backend]
     titulo: Chave por parceiro — nenhuma API key global/hardcoded
+    capability: security.hardcoded-credential
     base_legal: LGPD Art. 46
     tipo: estatico
     modo: inventory
@@ -379,6 +402,7 @@ checks:
     pack: security
     domain: [api, backend]
     titulo: Propagacao de finalidade (X-Purpose) + log de auditoria estruturado
+    capability: security.purpose-audit-log
     base_legal: LGPD Art. 37
     tipo: estatico+runtime
     modo: active
@@ -400,6 +424,7 @@ checks:
     pack: security
     domain: [data, backend]
     titulo: Transferencia internacional exige base declarada no manifesto
+    capability: security.international-transfer
     base_legal: LGPD Art. 33
     tipo: estatico
     modo: inventory
@@ -423,6 +448,7 @@ checks:
     pack: ethics
     domain: [ai]
     titulo: Escopo do pack de etica (guarda) — ha decisao automatizada sobre pessoas?
+    capability: ethics.automated-decision-scope
     base_legal: EbD-AI
     tipo: estatico
     modo: inventory
@@ -443,6 +469,7 @@ checks:
     pack: ethics
     domain: [ai, api]
     titulo: Decisao automatizada sem explicacao (motivo/fatores/reason_code)
+    capability: ethics.decision-explanation
     base_legal: LGPD Art. 20
     tipo: estatico+runtime
     modo: passive
@@ -463,6 +490,7 @@ checks:
     pack: ethics
     domain: [ai, backend]
     titulo: Decision log estruturado (modelo_v, features, score, limiar, revisor)
+    capability: ethics.decision-log
     base_legal: LGPD Art. 20/37
     tipo: estatico+runtime
     modo: passive
@@ -483,6 +511,7 @@ checks:
     pack: ethics
     domain: [api]
     titulo: Contestacao — endpoint de recurso com protocolo e SLA
+    capability: ethics.contestation-endpoint
     base_legal: LGPD Art. 18
     tipo: runtime
     modo: active
@@ -503,6 +532,7 @@ checks:
     pack: ethics
     domain: [ai, backend]
     titulo: HITL — decisoes criticas com rota de revisao humana
+    capability: ethics.human-in-the-loop
     base_legal: LGPD Art. 20 §3
     tipo: estatico
     modo: inventory
@@ -523,6 +553,7 @@ checks:
     pack: ethics
     domain: [ai]
     titulo: Proxy de discriminacao — feature proibida no pipeline
+    capability: ethics.discrimination-proxy
     base_legal: LGPD Art. 6o IX
     tipo: estatico
     modo: inventory
@@ -541,6 +572,7 @@ checks:
     pack: ethics
     domain: [ai, data]
     titulo: Drift de disparidade — DPD por grupo vs baseline
+    capability: ethics.fairness-disparity
     base_legal: nao-discriminacao
     tipo: ci
     modo: inventory
@@ -560,6 +592,7 @@ checks:
     pack: ethics
     domain: [ai]
     titulo: Model Card + Datasheet presentes, versionados e validos
+    capability: ethics.model-card
     base_legal: EbD-AI / LGPD Art. 20
     tipo: estatico
     modo: inventory
@@ -579,6 +612,7 @@ checks:
     pack: ethics
     domain: [data]
     titulo: Provenance/lineage — origem, transformacao e destino rastreaveis
+    capability: ethics.lineage-traceability
     base_legal: rastreabilidade (LGPD Art. 37)
     tipo: estatico
     modo: inventory
@@ -608,6 +642,7 @@ checks:
     pack: ethics
     domain: [ai, api]
     titulo: Kill switch / modo degradado digno, documentado e testavel
+    capability: ethics.kill-switch
     base_legal: controle humano
     tipo: runtime
     modo: active
@@ -628,6 +663,7 @@ checks:
     pack: ethics
     domain: [ai]
     titulo: Incerteza quantificada em decisoes pontuais
+    capability: ethics.uncertainty-quantification
     base_legal: robustez
     tipo: estatico
     modo: inventory
@@ -652,6 +688,7 @@ checks:
     pack: ethics
     domain: [ai, backend]
     titulo: PII em prompt de LLM sem redacao
+    capability: ethics.llm-prompt-pii-redaction
     base_legal: LGPD Art. 46 + Art. 42 (responsabilidade solidaria)
     tipo: estatico
     modo: inventory
@@ -673,6 +710,7 @@ checks:
     pack: ethics
     domain: [ai, data]
     titulo: Embedding/hash exportado como se fosse anonimo
+    capability: ethics.derived-anonymity-claim
     base_legal: LGPD Art. 12 + Art. 42 (responsabilidade solidaria)
     tipo: estatico
     modo: inventory
@@ -703,6 +741,7 @@ checks:
     pack: ethics
     domain: [backend]
     titulo: Dependencia com host nao declarado no manifesto
+    capability: ethics.undeclared-dependency-host
     base_legal: LGPD Art. 39 + Art. 42 (responsabilidade solidaria)
     tipo: estatico
     modo: inventory
@@ -735,6 +774,7 @@ checks:
     pack: privacy
     domain: [frontend]
     titulo: Controle de consentimento pre-marcado
+    capability: privacy.consent-prechecked
     base_legal: LGPD Art. 7o V e Art. 8o §1o (consentimento inequivoco)
     tipo: estatico
     modo: inventory
@@ -756,6 +796,7 @@ checks:
     pack: privacy
     domain: [frontend]
     titulo: PII no armazenamento do cliente ou na URL
+    capability: privacy.client-storage-pii
     base_legal: LGPD Art. 46 + Art. 6o VII (seguranca e prevencao)
     tipo: estatico
     modo: inventory
@@ -775,6 +816,7 @@ checks:
     pack: security
     domain: [frontend]
     titulo: Token sensivel persistido no cliente
+    capability: security.client-token-persistence
     base_legal: LGPD Art. 46 (seguranca) + OWASP A07
     tipo: estatico
     modo: inventory
@@ -798,6 +840,7 @@ checks:
     pack: security
     domain: [ai]
     titulo: Injecao de prompt (instrucao, invisivel, flooding)
+    capability: security.prompt-injection
     base_legal: LGPD Art. 46 (seguranca) + OWASP LLM01
     tipo: estatico
     modo: inventory
@@ -819,6 +862,7 @@ checks:
     pack: security
     domain: [ai]
     titulo: Saida do modelo em sink perigoso sem validacao
+    capability: security.model-output-sink
     base_legal: LGPD Art. 46 (seguranca) + OWASP LLM02
     tipo: estatico
     modo: inventory
@@ -839,6 +883,7 @@ checks:
     pack: privacy
     domain: [ai]
     titulo: Dado pessoal como feature de treino sem finalidade declarada
+    capability: privacy.training-feature-purpose
     base_legal: LGPD Art. 6o I e III (finalidade e necessidade)
     tipo: estatico
     modo: inventory
@@ -872,6 +917,7 @@ checks:
     pack: privacy
     domain: [ai]
     titulo: Dataset de treino sem governanca declarada
+    capability: privacy.training-dataset-governance
     base_legal: LGPD Art. 6o I e V + Art. 16 (finalidade, qualidade e eliminacao)
     tipo: estatico
     modo: inventory
@@ -905,6 +951,7 @@ checks:
     pack: security
     domain: [api]
     titulo: Ontologia x-ethics ausente ou nao implementada no contrato
+    capability: security.x-ethics-ontology
     base_legal: LGPD Art. 6o VI (transparencia) + Art. 46 (seguranca)
     tipo: estatico
     modo: inventory
@@ -928,6 +975,7 @@ checks:
     pack: privacy
     domain: [api]
     titulo: Endpoint de busca aceita filtro sensivel sem bloqueio
+    capability: privacy.sensitive-search-filter
     base_legal: LGPD Art. 6o IX + Art. 11 (nao discriminacao)
     tipo: estatico
     modo: inventory
@@ -949,6 +997,7 @@ checks:
     pack: security
     domain: [api]
     titulo: Resposta de erro expoe pilha, caminho ou versao interna
+    capability: security.stack-trace-exposure
     base_legal: LGPD Art. 46 (seguranca) + Art. 6o VIII (prevencao)
     tipo: estatico
     modo: inventory
@@ -979,6 +1028,7 @@ checks:
     pack: security
     domain: [backend]
     titulo: Dump de producao restaurado em ambiente inferior sem descaracterizar
+    capability: security.prod-dump-restore
     base_legal: LGPD Art. 46 (seguranca) + Art. 6o VIII (prevencao)
     tipo: estatico
     modo: inventory
@@ -996,6 +1046,7 @@ checks:
     pack: security
     domain: [backend, data]
     titulo: Role de banco com privilegio excessivo
+    capability: security.db-role-least-privilege
     base_legal: LGPD Art. 46 + Art. 6o III (minimizacao)
     tipo: estatico
     modo: inventory
@@ -1012,6 +1063,7 @@ checks:
     pack: privacy
     domain: [backend, data]
     titulo: Campo sensivel persistido sem cifra de aplicacao com chave gerenciada
+    capability: privacy.field-encryption-managed-key
     base_legal: LGPD Art. 46 + Art. 11 (dado sensivel)
     tipo: estatico
     modo: inventory
@@ -1038,6 +1090,7 @@ checks:
     pack: privacy
     domain: [backend, data]
     titulo: Log de eventos com PII sem crypto-shredding
+    capability: privacy.event-log-crypto-shredding
     base_legal: LGPD Art. 18 VI (eliminacao) + Art. 16
     tipo: estatico
     modo: inventory
@@ -1060,6 +1113,7 @@ checks:
     pack: security
     domain: [backend]
     titulo: Persistencia fora da residencia de dados declarada
+    capability: security.data-residency
     base_legal: LGPD Art. 33 (transferencia internacional)
     tipo: estatico
     modo: inventory
@@ -1091,6 +1145,7 @@ checks:
     pack: privacy
     domain: [data]
     titulo: Hash determinístico sem chave tratado como anonimizacao
+    capability: privacy.unkeyed-hash-anonymization
     base_legal: LGPD Art. 12 (dado anonimizado) + Art. 6o
     tipo: estatico
     modo: inventory
@@ -1142,6 +1197,7 @@ checks:
     pack: privacy
     domain: [frontend]
     titulo: Rastreador ou cookie nao essencial antes de qualquer consentimento
+    capability: privacy.consent-before-trackers
     base_legal: LGPD Art. 7o I e Art. 8o (consentimento previo e especifico)
     tipo: runtime
     modo: passive
@@ -1167,6 +1223,7 @@ checks:
     pack: security
     domain: [frontend]
     titulo: Cookie de sessao sem HttpOnly, Secure ou SameSite
+    capability: security.session-cookie-flags
     base_legal: LGPD Art. 46 (seguranca) + OWASP A05
     tipo: runtime
     modo: passive
@@ -1187,6 +1244,7 @@ checks:
     pack: privacy
     domain: [frontend]
     titulo: PII em transito na URL, no formulario GET ou no Referer
+    capability: privacy.pii-in-transit-url
     base_legal: LGPD Art. 46 + Art. 6o VII (seguranca e prevencao)
     tipo: runtime
     modo: passive
@@ -1212,6 +1270,7 @@ checks:
     pack: security
     domain: [frontend]
     titulo: Terceiro observado no carregamento fora do manifesto
+    capability: security.frontend-third-party
     base_legal: LGPD Art. 37 e 39 (registro e operador) + Art. 42
     tipo: runtime
     modo: passive
@@ -1240,6 +1299,7 @@ checks:
     pack: security
     domain: [frontend]
     titulo: Documento sem cabecalho de seguranca, ou com mixed content
+    capability: security.security-headers
     base_legal: LGPD Art. 46 (seguranca) + Art. 6o VIII (prevencao)
     tipo: runtime
     modo: passive
@@ -1260,6 +1320,7 @@ checks:
     pack: security
     domain: [frontend]
     titulo: Credencial servida ao cliente em JS ou JSON de origem
+    capability: security.client-served-credential
     base_legal: LGPD Art. 46 (seguranca)
     tipo: runtime
     modo: passive
@@ -1281,6 +1342,7 @@ checks:
     pack: privacy
     domain: [frontend]
     titulo: Metadado de localizacao ou autoria em arquivo publicado
+    capability: privacy.published-file-metadata
     base_legal: LGPD Art. 5o I + Art. 6o III (minimizacao)
     tipo: runtime
     modo: passive
@@ -1302,6 +1364,7 @@ checks:
     pack: security
     domain: [frontend]
     titulo: Bundle referencia sourcemap em producao
+    capability: security.sourcemap-production
     base_legal: LGPD Art. 46 (seguranca)
     tipo: runtime
     modo: passive
@@ -1327,6 +1390,7 @@ checks:
     pack: security
     domain: [api]
     titulo: Finalidade sem base legal amarrada e sem recusa da combinacao invalida
+    capability: security.purpose-legal-basis-binding
     base_legal: LGPD Art. 6o I (finalidade) + Art. 7o (base legal)
     tipo: estatico+runtime
     modo: active

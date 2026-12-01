@@ -38,40 +38,17 @@ from pse import catalogo, fingerprint
 from pse.model import Severidade
 from pse.sanitize import sanitizar, sanitizar_finding
 
-# Capabilities mapeadas por check ID (do catálogo da PSE v0.3.0)
-# FIXME: isto deveria vir do catálogo, mas para o adapter piloto é hardcoded
-CHECK_CAPABILITIES = {
-    "P-01": "privacy.log-pii-masking",
-    "P-02": "privacy.retention-purge-job",
-    "P-03": "privacy.soft-delete-elimination",
-    "P-04": "privacy.data-catalog-liveness",
-    "P-05": "privacy.dto-minimization",
-    "P-06": "privacy.pseudonymization-key-segregation",
-    "P-07": "privacy.consent-granularity",
-    "P-08": "privacy.sensitive-legal-basis",
-    "P-09": "privacy.k-anonymity",
-    "P-10": "privacy.portability-endpoint",
-    "P-11": "privacy.oracle-resource",
-    "S-01": "security.bola-idor",
-    "S-02": "security.rate-limit",
-    "S-03": "security.pii-in-error",
-    "S-04": "security.third-party-dpa",
-    "S-05": "security.egress-payload",
-    "S-06": "security.hardcoded-credential",
-    "S-07": "security.purpose-audit-log",
-    "S-08": "security.international-transfer",
-    "E-00": "ethics.automated-decision-scope",
-    "E-01": "ethics.decision-explanation",
-    "E-02": "ethics.decision-log",
-    "E-03": "ethics.contestation-endpoint",
-    "E-04": "ethics.human-in-the-loop",
-    "E-05": "ethics.discrimination-proxy",
-    "E-06": "ethics.fairness-disparity",
-    "E-07": "ethics.model-card",
-    "E-08": "ethics.lineage-traceability",
-    "E-09": "ethics.kill-switch",
-    "E-10": "ethics.uncertainty-quantification",
-}
+# Capability de um check vem do catálogo (pse/data/checks-catalog.yaml) — fonte
+# única. Check sem capability é defeito da suíte e derruba o adapter: um bundle
+# com "unknown.unknown" esconderia o fato que a assertion deveria identificar.
+def _capability(check_id: str) -> str:
+    cap = catalogo.capability(check_id)
+    if not cap:
+        raise AdapterError(
+            f"check {check_id!r} sem capability no catálogo da suíte "
+            f"(defeito da suíte: o bundle não pode emitir unknown.unknown)")
+    return cap
+
 
 # Assertions planejadas mas NÃO emitidas pela PSE v0.3.0
 FUTURE_ASSERTIONS = [
@@ -221,7 +198,7 @@ def adapt(laudo: dict, context: dict) -> dict:
         findings_by_check[cid].append(f)
 
     for cid in laudo.get("checks_executados", []):
-        cap = CHECK_CAPABILITIES.get(cid, "unknown.unknown")
+        cap = _capability(cid)
         ev_fp = _evidence_fingerprint(cid, laudo)
 
         if cid in findings_by_check:
@@ -256,7 +233,7 @@ def adapt(laudo: dict, context: dict) -> dict:
     # checks_pulados → skipped com reason
     for item in laudo.get("checks_pulados", []):
         cid = item.get("id", "")
-        cap = CHECK_CAPABILITIES.get(cid, "unknown.unknown")
+        cap = _capability(cid)
         assertions.append({
             "id": cid,
             "status": "skipped",
@@ -269,7 +246,7 @@ def adapt(laudo: dict, context: dict) -> dict:
     # checks_indeterminados → errored com reason
     for item in laudo.get("checks_indeterminados", []):
         cid = item.get("id", "")
-        cap = CHECK_CAPABILITIES.get(cid, "unknown.unknown")
+        cap = _capability(cid)
         assertions.append({
             "id": cid,
             "status": "errored",
@@ -282,7 +259,7 @@ def adapt(laudo: dict, context: dict) -> dict:
     # checks_nao_habilitados → not_assessed com reason
     for item in laudo.get("checks_nao_habilitados", []):
         cid = item.get("id", "")
-        cap = CHECK_CAPABILITIES.get(cid, "unknown.unknown")
+        cap = _capability(cid)
         assertions.append({
             "id": cid,
             "status": "not_assessed",
@@ -331,6 +308,7 @@ def adapt(laudo: dict, context: dict) -> dict:
 def main(argv: list[str] | None = None) -> int:
     import argparse
     parser = argparse.ArgumentParser(
+        prog="pse evidence-bundle",
         description="Adapter: laudo-pse-1.0 → evidence-bundle/v1 draft")
     parser.add_argument("--input-laudo", required=True,
                         help="caminho do laudo JSON")
