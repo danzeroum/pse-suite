@@ -89,6 +89,23 @@ def _fingerprint(cid: str, arquivo, titulo, ordinal: int) -> str:
     return hashlib.sha256(base.encode("utf-8")).hexdigest()[:32] + ":1"
 
 
+def finding_fingerprints(findings: list) -> list:
+    """[(índice do finding, fingerprint `pseFinding/v1`)], na ordem de severidade usada pelo SARIF.
+
+    Fonte ÚNICA do identificador de achado: o SARIF (`partialFingerprints`) e o log de eventos (`case_id`)
+    chamam esta função; se divergissem, o caso do process mining deixaria de bater com o alerta do PR.
+    """
+    ordem = sorted(range(len(findings)), key=lambda i: (_ORDEM.get(str(findings[i].get("severidade")).upper(), 9), i))
+    ordinais: dict = {}
+    out = []
+    for i in ordem:
+        f = findings[i]
+        chave = (f.get("check_id"), f.get("arquivo"), f.get("titulo"))
+        ordinais[chave] = ordinais.get(chave, 0) + 1
+        out.append((i, _fingerprint(f.get("check_id"), f.get("arquivo"), f.get("titulo"), ordinais[chave])))
+    return out
+
+
 def _notif(nivel: str, regra, texto: str, **props) -> dict:
     n = {"level": nivel, "message": {"text": sanitizar(texto)}}
     if regra:
@@ -143,11 +160,9 @@ def converter(laudo: dict, limite: int = LIMITE_GITHUB) -> dict:
     if not isinstance(laudo.get("findings"), list):
         raise SarifError("laudo sem lista de findings")
 
-    ordem = sorted(range(len(laudo["findings"])),
-                   key=lambda i: (_ORDEM.get(str(laudo["findings"][i].get("severidade")).upper(), 9), i))
-    ordinais: dict = {}
+    fps = finding_fingerprints(laudo["findings"])
     results = []
-    for i in ordem:
+    for i, fingerprint in fps:
         f = laudo["findings"][i]
         cid = f.get("check_id")
         if not catalogo.existe(cid):
@@ -156,14 +171,12 @@ def converter(laudo: dict, limite: int = LIMITE_GITHUB) -> dict:
         if sev not in NIVEL:
             raise SarifError(f"severidade desconhecida em {cid}: {f.get('severidade')!r}")
         arq, linha = f.get("arquivo"), f.get("linha")
-        chave = (cid, arq, f.get("titulo"))
-        ordinais[chave] = ordinais.get(chave, 0) + 1
         texto = sanitizar(f"{f.get('titulo', '')} — {f.get('descricao', '')}")
         r = {
             "ruleId": cid,
             "level": NIVEL[sev],
             "message": {"text": texto},
-            "partialFingerprints": {FINGERPRINT_KEY: _fingerprint(cid, arq, f.get("titulo"), ordinais[chave])},
+            "partialFingerprints": {FINGERPRINT_KEY: fingerprint},
             "properties": {"severidade_pse": sev, "pilar": f.get("pack"),
                            "dominio": f.get("domain")},
         }

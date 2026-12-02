@@ -134,6 +134,7 @@ declarada, aparece aqui; calada, reprova.
 | `test_dinamico.py` | `P-01`, `P-22`, `P-23`, `S-17` |
 | `test_dinamico_fase2.py` | `P-24`, `S-04`, `S-18`, `S-19`, `S-20`, `S-21` |
 | `test_dominio.py` | `E-00`, `E-01`, `E-03`, `E-09`, `P-01`, `P-02`, `P-03`, `P-04`, `P-07`, `P-08`, `P-09`, `P-13`, `P-14`, `P-18`, `P-19`, `P-20`, `S-06` |
+| `test_eventlog.py` | — |
 | `test_fase3.py` | `E-06`, `E-09`, `E-10`, `P-07`, `P-09`, `P-10`, `S-05`, `S-07` |
 | `test_frontend.py` | `P-13`, `P-14`, `S-09` |
 | `test_html_no_alcance.py` | — |
@@ -161,6 +162,6 @@ declarada, aparece aqui; calada, reprova.
 > Tudo acima desta marca e comparado byte a byte pela trava de CI.
 > O que vier abaixo dela e volatil de proposito e nao reprova merge.
 
-- pacote: `pse-suite 0.22.1`
+- pacote: `pse-suite 0.23.0`
 - regenerar: `python -m pse.testes > docs/TESTES.md`
 - regenerar indice: `python -m pse.testes --indice > docs/INDICE-DE-TESTES.md`
