@@ -55,7 +55,7 @@ Ver `common-controls/docs/EVIDENCE_FIELD_MAPPING.md` para a tabela completa.
 Resumo:
 - `artifact.suite` → `producer.suite_id`
 - `artifact.suite_version` → `producer.suite_version`
-- `artifact.repo_commit` → `producer.suite_commit`
+- `context.suite_commit` → `producer.suite_commit` (`artifact.repo_commit` é o commit do alvo; só serve de fallback legado)
 - `artifact.schema_version` → `producer.source_schema`
 - `artifact.catalog_hash` → `producer.catalog_hash`
 - `artifact.modo` → `producer.execution_mode`
