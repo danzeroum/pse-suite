@@ -162,6 +162,6 @@ declarada, aparece aqui; calada, reprova.
 > Tudo acima desta marca e comparado byte a byte pela trava de CI.
 > O que vier abaixo dela e volatil de proposito e nao reprova merge.
 
-- pacote: `pse-suite 0.23.0`
+- pacote: `pse-suite 0.24.0`
 - regenerar: `python -m pse.testes > docs/TESTES.md`
 - regenerar indice: `python -m pse.testes --indice > docs/INDICE-DE-TESTES.md`

@@ -134,6 +134,34 @@ def _map_runner_kind(modo: str, local: bool) -> str:
     return "ci"
 
 
+import re as _re
+
+_NOME_ESCOPO = _re.compile(r"[^A-Za-z0-9+#.\- ]+")
+
+
+def scope_coverage(laudo: dict):
+    """Extensão OPCIONAL `scope_coverage` (ADR-008 do common-controls) a partir do bloco `alcance` do laudo.
+
+    Devolve None se o laudo não traz `alcance` (alcance NÃO declarado — nunca "completo"). Só linguagem e quantidade
+    de arquivos: nunca caminho, arquivo ou trecho. Nomes são normalizados ao padrão do contrato."""
+    al = laudo.get("alcance")
+    if not isinstance(al, dict):
+        return None
+
+    def agrega(itens):
+        acc: dict = {}
+        for it in itens or []:
+            nome = str(it.get("linguagem", "")).replace("(linguagem nao reconhecida)", "")
+            nome = _NOME_ESCOPO.sub("-", nome).strip(" -")[:40] or "desconhecida"
+            n = int(it.get("arquivos") or 0)
+            if n >= 1:
+                acc[nome] = acc.get(nome, 0) + n
+        return [{"kind": "language", "name": k, "files": v} for k, v in sorted(acc.items())]
+
+    return {"version": "1", "partial": agrega(al.get("alcance_parcial")),
+            "out_of_scope": agrega(al.get("fora_de_alcance"))}
+
+
 def adapt(laudo: dict, context: dict) -> dict:
     """Converte laudo-pse-1.0 em evidence-bundle/v1 draft.
 
@@ -315,6 +343,13 @@ def adapt(laudo: dict, context: dict) -> dict:
         "integrity": {},  # preenchido abaixo
     }
 
+    # Extensão opcional (ADR-008). OPT-IN: bundle com o campo é recusado por validadores do esquema antigo
+    # (additionalProperties: false), então só se emite quando o consumidor já aceita.
+    if context.get("include_scope_coverage"):
+        sc = scope_coverage(laudo)
+        if sc is not None:
+            bundle["scope_coverage"] = sc
+
     # Shape do contrato: o documento é {"evidence_bundle": {...}}
     document = {"evidence_bundle": bundle}
     bundle["integrity"] = {"canonical_hash": canonical_hash(document)}
@@ -332,6 +367,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="caminho do assurance-context JSON")
     parser.add_argument("--output", required=True,
                         help="caminho de saída do bundle JSON")
+    parser.add_argument("--include-scope-coverage", action="store_true",
+                        help="emite a extensão opcional scope_coverage (ADR-008); só use se o consumidor "
+                             "já aceita o campo — o esquema antigo o recusa")
     args = parser.parse_args(argv)
 
     try:
@@ -346,6 +384,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"✗ não consegui ler context: {e}", file=sys.stderr)
         return 2
 
+    if args.include_scope_coverage:
+        context["include_scope_coverage"] = True
     try:
         bundle = adapt(laudo, context)
     except AdapterError as e:
