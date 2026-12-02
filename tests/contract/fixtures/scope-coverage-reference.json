@@ -1,0 +1,3 @@
+{"version": "1",
+ "partial": [{"kind": "language", "name": "Rust", "files": 3}],
+ "out_of_scope": [{"kind": "language", "name": "Go", "files": 7}]}

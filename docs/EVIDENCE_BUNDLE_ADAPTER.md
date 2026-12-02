@@ -91,6 +91,17 @@ O adapter usa `pse.sanitize.sanitizar()` e `sanitizar_finding()` da PSE:
 4. ~~Sem CLI integrada~~ — **resolvido na v0.21.0**: `pse evidence-bundle`.
 5. **Não publica release v0.4.0** — Sprint 6 é piloto local
 
+## Alcance no bundle (`scope_coverage`, opt-in, v0.24.0)
+
+`pse evidence-bundle --include-scope-coverage` acrescenta ao bundle o campo **opcional** `scope_coverage`
+(ADR-008 do common-controls): `{"version": "1", "partial": [...], "out_of_scope": [...]}`, cada item
+`{"kind": "language", "name": "Rust", "files": 3}` — só linguagem e contagem, nunca caminho/arquivo/trecho.
+Vem do bloco `alcance` do laudo: *AUDITADO PARCIAL* → `partial`, *FORA DE ALCANCE* → `out_of_scope`.
+
+- **Opt-in** porque o esquema antigo (`additionalProperties: false`) recusa o campo: só ligue quando o consumidor já o aceita.
+- Laudo sem bloco `alcance` → o campo **não** é emitido: *não declarado* nunca vira "alcance completo".
+- Coberto pelo hash canônico: esconder o limite depois de gerado invalida o bundle.
+
 ## Estados
 
 | Situação no laudo | Estado no bundle |
