@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install pse-suite==0.22.0   # pine a versão (COMO-ADOTAR)
+      - run: pip install pse-suite==0.22.1   # pine a versão (COMO-ADOTAR)
       - name: Auditar
         run: pse --path . --config tests/qa/pse-config.yaml --output laudo.json
         continue-on-error: true   # o gate de bloqueio é o exit code, avaliado depois
