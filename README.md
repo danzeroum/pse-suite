@@ -78,6 +78,11 @@ check possível verificaria a fachada, não o direito — ficam assinados em
 [`docs/BURACOS-ASSUMIDOS.md`](docs/BURACOS-ASSUMIDOS.md). Buraco honesto é
 melhor que check que não verifica nada real.
 
+O processo de adoção — início, meio e fim, com entradas, transformações e saídas de
+cada etapa — está modelado em BPMN e DMN em [`docs/processos/`](docs/processos/README.md):
+ciclo de evidência, execução, triagem, exceção, calibração da régua e tradução para
+controles e GRC. `tests/test_processos.py` trava a DMN do veredito contra o código.
+
 O inventário completo — o que cada check faz, quais testes o cobrem e o que
 **não** está testado — vive em [`docs/TESTES.md`](docs/TESTES.md) e
 [`docs/INDICE-DE-TESTES.md`](docs/INDICE-DE-TESTES.md). Os dois são gerados

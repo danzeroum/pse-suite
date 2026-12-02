@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" id="defs_DMN3_avaliacao_controle" name="DMN-3 · Estado de um controle comum (common-controls)" namespace="https://github.com/danzeroum/pse-suite/processos">
+  <decision id="DMN3_avaliacao_controle" name="DMN-3 · Estado de um controle comum (common-controls)">
+    <description>Fonte: common-controls docs/OSCAL_ASSESSMENT_RESULTS.md (v0.2.0). Itens de perfil ISO/NIST/LGPD/OWASP: sempre not-satisfied com requires-human-review, mesmo com todos os controles satisfeitos.</description>
+    <decisionTable id="dt_DMN3_avaliacao_controle" hitPolicy="FIRST">
+      <input id="in_DMN3_avaliacao_controle_0" label="Bundle bloqueado?"><inputExpression id="ie_DMN3_avaliacao_controle_0" typeRef="boolean"><text>bloqueado</text></inputExpression></input>
+      <input id="in_DMN3_avaliacao_controle_1" label="Alguma evidência obrigatória failed?"><inputExpression id="ie_DMN3_avaliacao_controle_1" typeRef="boolean"><text>falhou</text></inputExpression></input>
+      <input id="in_DMN3_avaliacao_controle_2" label="Alguma passed?"><inputExpression id="ie_DMN3_avaliacao_controle_2" typeRef="boolean"><text>passou</text></inputExpression></input>
+      <input id="in_DMN3_avaliacao_controle_3" label="Alguma indeterminada/ausente/vencida/planejada?"><inputExpression id="ie_DMN3_avaliacao_controle_3" typeRef="boolean"><text>indeterminada</text></inputExpression></input>
+      <input id="in_DMN3_avaliacao_controle_4" label="Controle active?"><inputExpression id="ie_DMN3_avaliacao_controle_4" typeRef="boolean"><text>ativo</text></inputExpression></input>
+      <output id="out_DMN3_avaliacao_controle_0" label="evaluation-state" name="estado" typeRef="string" />
+      <output id="out_DMN3_avaliacao_controle_1" label="OSCAL target.status.state" name="oscal" typeRef="string" />
+      <rule id="r_DMN3_avaliacao_controle_0"><description>Hash, versão/commit/catalog_hash fora do fixado ou schema</description>
+        <inputEntry id="ie_DMN3_avaliacao_controle_0_0"><text>true</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_0_1"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_0_2"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_0_3"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_0_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_0_0"><text>"blocked"</text></outputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_0_1"><text>"not-satisfied"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN3_avaliacao_controle_1"><description>reason: fail</description>
+        <inputEntry id="ie_DMN3_avaliacao_controle_1_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_1_1"><text>true</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_1_2"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_1_3"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_1_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_1_0"><text>"not_satisfied"</text></outputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_1_1"><text>"not-satisfied"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN3_avaliacao_controle_2"><description>reason: other</description>
+        <inputEntry id="ie_DMN3_avaliacao_controle_2_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_2_1"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_2_2"><text>true</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_2_3"><text>true</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_2_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_2_0"><text>"partially_satisfied"</text></outputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_2_1"><text>"not-satisfied"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN3_avaliacao_controle_3"><description>skipped/errored/not_assessed/ausente/vencida/planejada</description>
+        <inputEntry id="ie_DMN3_avaliacao_controle_3_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_3_1"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_3_2"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_3_3"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_3_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_3_0"><text>"indeterminate"</text></outputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_3_1"><text>"not-satisfied"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN3_avaliacao_controle_4"><description>Toda evidência obrigatória passed e fresca</description>
+        <inputEntry id="ie_DMN3_avaliacao_controle_4_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_4_1"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_4_2"><text>true</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_4_3"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_4_4"><text>true</text></inputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_4_0"><text>"satisfied"</text></outputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_4_1"><text>"satisfied"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN3_avaliacao_controle_5"><description>Controle planned não pode ser satisfeito</description>
+        <inputEntry id="ie_DMN3_avaliacao_controle_5_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_5_1"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_5_2"><text>true</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_5_3"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN3_avaliacao_controle_5_4"><text>false</text></inputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_5_0"><text>"indeterminate"</text></outputEntry>
+        <outputEntry id="oe_DMN3_avaliacao_controle_5_1"><text>"not-satisfied"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI><dmndi:DMNDiagram id="dd_DMN3_avaliacao_controle"><dmndi:DMNShape id="ds_DMN3_avaliacao_controle" dmnElementRef="DMN3_avaliacao_controle"><dc:Bounds height="80" width="180" x="160" y="100" /></dmndi:DMNShape></dmndi:DMNDiagram></dmndi:DMNDI>
+</definitions>
