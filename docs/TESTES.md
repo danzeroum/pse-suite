@@ -12,7 +12,7 @@ produto; a segunda e a garantia de que o produto nao mente.
 | Camada | O que e | Quantidade | Onde vive | Contra quem roda |
 |---|---|---|---|---|
 | **A — Checks** | O que a PSE audita num alvo | **58** checks | `pse/checks/**` | O sistema auditado |
-| **B — Testes** | O que prova que os checks funcionam | **694** funcoes / **769+** casos | `tests/**` | A propria PSE |
+| **B — Testes** | O que prova que os checks funcionam | **700** funcoes / **775+** casos | `tests/**` | A propria PSE |
 
 ---
 
@@ -155,9 +155,9 @@ Emitem `CRITICO`: `E-04`, `E-11`, `P-01`, `P-07`, `P-08`, `P-11`, `P-13`, `P-14`
 
 ---
 
-# Camada B — os 694 testes da suite
+# Camada B — os 700 testes da suite
 
-35 arquivos com teste (10673 linhas), mais 2 auxiliares (`conftest.py`, `helpers_alvo.py`). Divididos por **familia de garantia**, nao por ordem alfabetica.
+36 arquivos com teste (10821 linhas), mais 2 auxiliares (`conftest.py`, `helpers_alvo.py`). Divididos por **familia de garantia**, nao por ordem alfabetica.
 
 ## B.1 As familias
 
@@ -168,7 +168,7 @@ Emitem `CRITICO`: `E-04`, `E-11`, `P-01`, `P-07`, `P-08`, `P-11`, `P-13`, `P-14`
 | Contrato e autorizacao | 5 | 88 | 108 |
 | Cobertura honesta | 3 | 54 | 59 |
 | A regua e o catalogo (D-13) | 4 | 68 | 75 |
-| Provas negativas — o gate tem de morder | 6 | 91 | 91 |
+| Provas negativas — o gate tem de morder | 7 | 97 | 97 |
 | O conserto medido contra alvos reais | 3 | 32 | 38 |
 | Integracao de ponta a ponta | 2 | 37 | 41 |
 
@@ -231,7 +231,7 @@ Lista curada mora em `pse/data/`, nunca no `.py` do check e nunca copiada ao con
 | `test_regua.py` | 35 | 35 | `parametrize` | D-13 — a regua curada e vigiada. |
 | `test_versao.py` | 4 | 5 | `parametrize` | Gap 5 — a versao tem UMA fonte, e ninguem a restata em silencio. |
 
-## B.7 Provas negativas — o gate tem de morder — 91 funcoes
+## B.7 Provas negativas — o gate tem de morder — 97 funcoes
 
 Check que nunca foi visto reprovando nada e hipotese, nao trava.
 
@@ -241,6 +241,7 @@ Check que nunca foi visto reprovando nada e hipotese, nao trava.
 | `test_mordida.py` | 9 | 9 | `mordida`, `pse_ethics` | Os repo-provas do Relatorio de Validacao, virados testes permanentes. |
 | `test_mutacao.py` | 5 | 5 | `mordida`, `parametrize` | Gap 4 — prova de mutacao: todo check bloqueante tem inverso canonico. |
 | `test_orfao.py` | 4 | 4 | `mordida` | A trava de check-órfão — todo check catalogado é exercitado por um teste. |
+| `test_processos.py` | 6 | 6 | `parametrize` | Processos de referencia (docs/processos): BPMN e DMN nao podem mentir sobre o codigo. |
 | `test_ratificacao.py` | 35 | 35 | `mordida`, `pse_privacy`, `pse_security` | As quinze ratificações, seladas pelo COMPORTAMENTO e não pela prosa. |
 | `test_reprodutibilidade.py` | 4 | 4 | `mordida`, `skipif` | A fixture tem de existir no REPOSITORIO, não só no disco de quem a escreveu. |
 
@@ -316,7 +317,7 @@ cobra dos alvos.
 - **IDs deliberadamente ausentes da sequencia do catalogo** — **LACUNA ABERTA**. Sem entrada no catalogo: `P-12`, `P-21`. Buraco honesto e melhor que check que nao verifica nada real — mas so quando o buraco esta escrito.
 - **Vetores reais deliberadamente nao implementados** — **LACUNA ABERTA**. Investigados e assinados em `docs/BURACOS-ASSUMIDOS.md` porque o check possivel verificaria a fachada, nao o direito: Zona bruta de data lake sem restrição (`P-21`) — Não há artefato versionado que distinga a zona bruta restrita da irrestrita: a decisão vive em IAM e em política de bucket, fora do repositório (desde v0.9.0); Endpoint de acesso do titular (Art. 18 II) — *"O endpoint existe"* é fraco e *"responde em tempo hábil, com o dado certo, para o titular certo"* é o que a lei pede — e isso não é verificável estaticamente nem por sonda sem impersonar um titular real (desde v0.19.0); Efeito downstream de revogação (Art. 18 IX) — Revogar consentimento tem de parar o processamento **em todos os sistemas a jusante** — filas, réplicas, data lake, parceiros. É comportamento distribuído: nenhum repositório contém a prova, e observar o efeito exigiria acesso a sistemas que não são o alvo (desde v0.19.0)
 - **Pendencias de ratificacao ainda abertas** — **LACUNA ABERTA**. Apontar o repositório do `global-ingress` — confirmado versionado e compartilhado por vários projetos; falta o nome (desde v0.17.0); Medir `/dev` no arranjo real (imagem Docker, origem compartilhada) (desde v0.15.1); A gramática dos 3 arquivos `.ts`/`.tsx` servidos (desde v0.15.0); Identidade dos SHAs do cockpit (`d6ae70ea` / `1da4d51`) (desde v0.13.0); O btv declarar `tests/qa/catalog.yaml` (habilita P-18) (desde v0.14.1); O btv declarar `data_residency` (habilita S-16) (desde v0.14.1); **A-01** — `reconcilia` persiste ou loga PAN completo? Bloqueia o check de PAN (desde v0.20.0); **A-02** — `LLM_PROVIDER` de `juridico-platform` em produção é `openai` ou `ollama`? Bloqueia o refino de sigilo em E-11 (desde v0.20.0); **D-07** — introduzir `llm_egress: external\ (desde local` no config, com omissão → INDETERMINADO?)
-- **Parametrizacoes que este documento nao consegue contar** — **LACUNA ABERTA**. Os argvalues sao computados em tempo de execucao, entao o numero de casos destas funcoes nao entra na contagem: `test_aceite.py::test_aceite_declara_o_minimo`; `test_aceite.py::test_aceite_roda_ou_fica_pendente_com_motivo`; `test_mutacao.py::test_mutacao_canonica_reprova`; `test_regua.py::test_piso_da_regua_intacto`. O total de casos declarado abaixo e portanto um PISO, nao o numero que o pytest coleta.
+- **Parametrizacoes que este documento nao consegue contar** — **LACUNA ABERTA**. Os argvalues sao computados em tempo de execucao, entao o numero de casos destas funcoes nao entra na contagem: `test_aceite.py::test_aceite_declara_o_minimo`; `test_aceite.py::test_aceite_roda_ou_fica_pendente_com_motivo`; `test_mutacao.py::test_mutacao_canonica_reprova`; `test_processos.py::test_bpmn_valido_e_desenhado`; `test_processos.py::test_dmn_valido`; `test_regua.py::test_piso_da_regua_intacto`. O total de casos declarado abaixo e portanto um PISO, nao o numero que o pytest coleta.
 - **Checks sem teste que os cubra (orfaos)** — fechada. Nenhum — a trava do indice reprova o merge que introduzir o primeiro.
 - **Checks implementados sem mutacao canonica declarada** — fechada. Nenhum — todo check implementado declara no catalogo a violacao minima que deve produzir vermelho.
 - **Checks sem docstring de modulo** — fechada. Nenhum — a descricao de todos eles sai do proprio modulo.

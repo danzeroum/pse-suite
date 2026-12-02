@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" id="defs_DMN2_triagem" name="DMN-2 · Estado de triagem de um achado" namespace="https://github.com/danzeroum/pse-suite/processos">
+  <decision id="DMN2_triagem" name="DMN-2 · Estado de triagem de um achado">
+    <description>Reconcilia as 3 classes de pré-triagem da suíte (VIOLAÇÃO-PROVÁVEL, FALSO-POSITIVO-PROVÁVEL, INCERTO — docs/reconhecimento) com os 5 estados de decisão do TPF. A pré-classe é sugestão; a decisão é humana.</description>
+    <decisionTable id="dt_DMN2_triagem" hitPolicy="FIRST">
+      <input id="in_DMN2_triagem_0" label="Alcance do check no arquivo"><inputExpression id="ie_DMN2_triagem_0" typeRef="string"><text>alcance</text></inputExpression></input>
+      <input id="in_DMN2_triagem_1" label="Tipo de achado"><inputExpression id="ie_DMN2_triagem_1" typeRef="string"><text>tipo</text></inputExpression></input>
+      <input id="in_DMN2_triagem_2" label="O código faz o que a regra descreve?"><inputExpression id="ie_DMN2_triagem_2" typeRef="string"><text>faz</text></inputExpression></input>
+      <input id="in_DMN2_triagem_3" label="Depende de informação de outro dono?"><inputExpression id="ie_DMN2_triagem_3" typeRef="boolean"><text>depende</text></inputExpression></input>
+      <input id="in_DMN2_triagem_4" label="Pré-classe da suíte (sugestão)"><inputExpression id="ie_DMN2_triagem_4" typeRef="string"><text>pre_classe</text></inputExpression></input>
+      <output id="out_DMN2_triagem_0" label="Estado" name="estado" typeRef="string" />
+      <output id="out_DMN2_triagem_1" label="Próximo passo" name="passo" typeRef="string" />
+      <rule id="r_DMN2_triagem_0"><description>Linguagem sem parser, arquivo ilegível ou fora do escopo</description>
+        <inputEntry id="ie_DMN2_triagem_0_0"><text>"fora de alcance"</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_0_1"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_0_2"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_0_3"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_0_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN2_triagem_0_0"><text>"Fora de alcance"</text></outputEntry>
+        <outputEntry id="oe_DMN2_triagem_0_1"><text>"registrar motivo"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN2_triagem_1"><description>Ex.: catálogo de dados, modelo de consentimento, DPA</description>
+        <inputEntry id="ie_DMN2_triagem_1_0"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_1_1"><text>"ausência de artefato"</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_1_2"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_1_3"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_1_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN2_triagem_1_0"><text>"Ausência de evidência"</text></outputEntry>
+        <outputEntry id="oe_DMN2_triagem_1_1"><text>"verificar controle externo ou registrar lacuna"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN2_triagem_2"><description>Ex.: URL do próprio projeto no User-Agent</description>
+        <inputEntry id="ie_DMN2_triagem_2_0"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_2_1"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_2_2"><text>"não"</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_2_3"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_2_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN2_triagem_2_0"><text>"Possível falso positivo"</text></outputEntry>
+        <outputEntry id="oe_DMN2_triagem_2_1"><text>"revisão manual + enviar padrão ao P4"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN2_triagem_3"><description>Ex.: o alvo processa dado real em produção?</description>
+        <inputEntry id="ie_DMN2_triagem_3_0"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_3_1"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_3_2"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_3_3"><text>true</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_3_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN2_triagem_3_0"><text>"Dependente de contexto"</text></outputEntry>
+        <outputEntry id="oe_DMN2_triagem_3_1"><text>"encaminhar ao dono e registrar resposta"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN2_triagem_4"><description>Violação real no código analisado</description>
+        <inputEntry id="ie_DMN2_triagem_4_0"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_4_1"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_4_2"><text>"sim"</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_4_3"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_4_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN2_triagem_4_0"><text>"Confirmado no escopo"</text></outputEntry>
+        <outputEntry id="oe_DMN2_triagem_4_1"><text>"corrigir, exceção (P3) ou aceitar"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN2_triagem_5"><description>Incerteza honesta não vira confirmação</description>
+        <inputEntry id="ie_DMN2_triagem_5_0"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_5_1"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_5_2"><text>"incerto"</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_5_3"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN2_triagem_5_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN2_triagem_5_0"><text>"Dependente de contexto"</text></outputEntry>
+        <outputEntry id="oe_DMN2_triagem_5_1"><text>"encaminhar ao dono e registrar resposta"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI><dmndi:DMNDiagram id="dd_DMN2_triagem"><dmndi:DMNShape id="ds_DMN2_triagem" dmnElementRef="DMN2_triagem"><dc:Bounds height="80" width="180" x="160" y="100" /></dmndi:DMNShape></dmndi:DMNDiagram></dmndi:DMNDI>
+</definitions>

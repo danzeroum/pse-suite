@@ -777,7 +777,8 @@ FAMILIAS = (
     ("mordida", "Provas negativas — o gate tem de morder",
      "Check que nunca foi visto reprovando nada e hipotese, nao trava.",
      ["test_mordida.py", "test_mutacao.py", "test_ratificacao.py",
-      "test_reprodutibilidade.py", "test_indice.py", "test_orfao.py"]),
+      "test_reprodutibilidade.py", "test_indice.py", "test_orfao.py",
+      "test_processos.py"]),
     ("conserto", "O conserto medido contra alvos reais",
      "Os tres refinos que a rodada de reconhecimento contra 6 repositorios "
      "de fintech e legaltech expos — defeitos da PROPRIA suite que nenhuma "

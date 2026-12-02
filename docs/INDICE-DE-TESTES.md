@@ -145,6 +145,7 @@ declarada, aparece aqui; calada, reprova.
 | `test_mutacao.py` | `P-01`, `P-06` |
 | `test_navegador.py` | — |
 | `test_orfao.py` | — |
+| `test_processos.py` | — |
 | `test_ratificacao.py` | `P-01`, `P-06`, `P-14`, `P-18`, `S-06` |
 | `test_regua.py` | — |
 | `test_reprodutibilidade.py` | — |

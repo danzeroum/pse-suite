@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" id="defs_DMN1_veredito" name="DMN-1 · Veredito do laudo (exit code e gate)" namespace="https://github.com/danzeroum/pse-suite/processos">
+  <decision id="DMN1_veredito" name="DMN-1 · Veredito do laudo (exit code e gate)">
+    <description>Fonte: pse-suite README (Veredito) e docs/COMO-ADOTAR.md §6. Precedência 30 &gt; 10 &gt; 20 &gt; 11 &gt; 0. Na fase de observação do piloto, o gate é registrado mas não bloqueia.</description>
+    <decisionTable id="dt_DMN1_veredito" hitPolicy="FIRST">
+      <input id="in_DMN1_veredito_0" label="Entrada inválida ou laudo fora do schema?"><inputExpression id="ie_DMN1_veredito_0" typeRef="boolean"><text>entrada_invalida</text></inputExpression></input>
+      <input id="in_DMN1_veredito_1" label="Qtd. CRÍTICO"><inputExpression id="ie_DMN1_veredito_1" typeRef="number"><text>criticos</text></inputExpression></input>
+      <input id="in_DMN1_veredito_2" label="Qtd. indeterminados"><inputExpression id="ie_DMN1_veredito_2" typeRef="number"><text>indeterminados</text></inputExpression></input>
+      <input id="in_DMN1_veredito_3" label="Qtd. ALTO"><inputExpression id="ie_DMN1_veredito_3" typeRef="number"><text>altos</text></inputExpression></input>
+      <input id="in_DMN1_veredito_4" label="Branch"><inputExpression id="ie_DMN1_veredito_4" typeRef="string"><text>branch</text></inputExpression></input>
+      <output id="out_DMN1_veredito_0" label="Exit code" name="exit_code" typeRef="number" />
+      <output id="out_DMN1_veredito_1" label="Gate do CI" name="gate" typeRef="string" />
+      <rule id="r_DMN1_veredito_0"><description>Precedência 30: recusa de execução</description>
+        <inputEntry id="ie_DMN1_veredito_0_0"><text>true</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_0_1"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_0_2"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_0_3"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_0_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN1_veredito_0_0"><text>30</text></outputEntry>
+        <outputEntry id="oe_DMN1_veredito_0_1"><text>"bloqueia"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN1_veredito_1"><description>CRÍTICO sempre bloqueia (fail-closed)</description>
+        <inputEntry id="ie_DMN1_veredito_1_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_1_1"><text>&gt; 0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_1_2"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_1_3"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_1_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN1_veredito_1_0"><text>10</text></outputEntry>
+        <outputEntry id="oe_DMN1_veredito_1_1"><text>"bloqueia"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN1_veredito_2"><description>Indeterminado bloqueia igual a violação</description>
+        <inputEntry id="ie_DMN1_veredito_2_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_2_1"><text>0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_2_2"><text>&gt; 0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_2_3"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_2_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN1_veredito_2_0"><text>20</text></outputEntry>
+        <outputEntry id="oe_DMN1_veredito_2_1"><text>"bloqueia"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN1_veredito_3"><description>Política do consumidor (CODEOWNERS): ALTO bloqueia no main</description>
+        <inputEntry id="ie_DMN1_veredito_3_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_3_1"><text>0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_3_2"><text>0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_3_3"><text>&gt; 0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_3_4"><text>"main"</text></inputEntry>
+        <outputEntry id="oe_DMN1_veredito_3_0"><text>11</text></outputEntry>
+        <outputEntry id="oe_DMN1_veredito_3_1"><text>"bloqueia"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN1_veredito_4"><description>Política do consumidor: ALTO só avisa em feature branch</description>
+        <inputEntry id="ie_DMN1_veredito_4_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_4_1"><text>0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_4_2"><text>0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_4_3"><text>&gt; 0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_4_4"><text>not("main")</text></inputEntry>
+        <outputEntry id="oe_DMN1_veredito_4_0"><text>11</text></outputEntry>
+        <outputEntry id="oe_DMN1_veredito_4_1"><text>"avisa"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN1_veredito_5"><description>Conforme ao que a régua alcança — não é conformidade legal</description>
+        <inputEntry id="ie_DMN1_veredito_5_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_5_1"><text>0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_5_2"><text>0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_5_3"><text>0</text></inputEntry>
+        <inputEntry id="ie_DMN1_veredito_5_4"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN1_veredito_5_0"><text>0</text></outputEntry>
+        <outputEntry id="oe_DMN1_veredito_5_1"><text>"passa"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI><dmndi:DMNDiagram id="dd_DMN1_veredito"><dmndi:DMNShape id="ds_DMN1_veredito" dmnElementRef="DMN1_veredito"><dc:Bounds height="80" width="180" x="160" y="100" /></dmndi:DMNShape></dmndi:DMNDiagram></dmndi:DMNDI>
+</definitions>

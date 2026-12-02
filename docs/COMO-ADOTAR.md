@@ -215,7 +215,7 @@ pse-inventory:
     - name: laudo PSE (fail-closed)
       run: pse --path . --config tests/qa/pse-config.yaml
                 --output harness/reports/laudo-pse.json
-    - name: mordida — prova que a trava aborta (inclui as 21 mutações canônicas)
+    - name: mordida — prova que a trava aborta (inclui as 58 mutações canônicas — uma por check)
       # A fixture viaja DENTRO do wheel: este passo não depende de clonar a
       # suite. Se a trava parar de morder, o consumidor descobre aqui.
       run: pse --self-test

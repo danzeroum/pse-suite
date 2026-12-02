@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs_P1_1_executar_pse" targetNamespace="https://github.com/danzeroum/pse-suite/processos" exporter="gen.py" exporterVersion="1.0">
+  <bpmn:collaboration id="col_P1_1_executar_pse"><bpmn:documentation>Derivado de pse/cli.py (main) e pse/engine/runner.py, versão 0.22.0. Nenhum passo inventado.</bpmn:documentation><bpmn:participant id="pool_P1_1_executar_pse" name="P1.1 · Executar a PSE Suite (pse --path ... --modo pse_inventory)" processRef="P1_1_executar_pse" />
+    <bpmn:textAnnotation id="ann_P1_1_executar_pse_0"><bpmn:text>Quatro destinos para cada check, todos visíveis no laudo: executado, pulado (N/A com motivo), indeterminado (bloqueia), não habilitado.</bpmn:text></bpmn:textAnnotation>
+  </bpmn:collaboration>
+  <bpmn:process id="P1_1_executar_pse" name="P1.1 · Executar a PSE Suite (pse --path ... --modo pse_inventory)" isExecutable="false">
+    <bpmn:laneSet id="ls_P1_1_executar_pse">
+      <bpmn:lane id="L11_pse" name="PSE Suite"><bpmn:flowNodeRef>q_s</bpmn:flowNodeRef><bpmn:flowNodeRef>q_sel</bpmn:flowNodeRef><bpmn:flowNodeRef>q_val</bpmn:flowNodeRef><bpmn:flowNodeRef>q_x1</bpmn:flowNodeRef><bpmn:flowNodeRef>q_x2</bpmn:flowNodeRef><bpmn:flowNodeRef>q_j</bpmn:flowNodeRef><bpmn:flowNodeRef>q_run</bpmn:flowNodeRef><bpmn:flowNodeRef>q_lau</bpmn:flowNodeRef><bpmn:flowNodeRef>q_san</bpmn:flowNodeRef><bpmn:flowNodeRef>q_x3</bpmn:flowNodeRef><bpmn:flowNodeRef>q_ver</bpmn:flowNodeRef><bpmn:flowNodeRef>q_e</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="L11_err" name="Recusas (exit 30)"><bpmn:flowNodeRef>q_e30</bpmn:flowNodeRef><bpmn:flowNodeRef>q_e30b</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="L11_a" name="Trabalho A (fora do escopo do piloto)"><bpmn:flowNodeRef>q_att</bpmn:flowNodeRef><bpmn:flowNodeRef>q_xa</bpmn:flowNodeRef><bpmn:flowNodeRef>q_ind</bpmn:flowNodeRef></bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="q_s" name="Chamada do comando">
+      <bpmn:documentation>ENTRADAS: --path, --config, --modo, --pilar/--domain | TRANSFORMAÇÃO:  | SAÍDAS: </bpmn:documentation>
+      <bpmn:outgoing>fl_P1_1_executar_pse_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="q_sel" name="Resolver seleção (pilar × domínio) e carregar config">
+      <bpmn:documentation>ENTRADAS: argumentos; pse-config.yaml | TRANSFORMAÇÃO: resolve packs e domínios efetivos | SAÍDAS: seleção efetiva</bpmn:documentation>
+      <bpmn:incoming>fl_P1_1_executar_pse_0</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="q_val" name="Validar entrada: alvo existe, config, autorização, limites, seleção alcança check">
+      <bpmn:documentation>ENTRADAS: seleção; config | TRANSFORMAÇÃO: k_anonymity_min ≥ 5; dpd_max_delta ≤ 0,10; pse_active nunca em production; recorte vazio = inválido | SAÍDAS: entrada válida ou recusa</bpmn:documentation>
+      <bpmn:incoming>fl_P1_1_executar_pse_1</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="q_x1" name="Entrada válida?">
+      <bpmn:incoming>fl_P1_1_executar_pse_2</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_3</bpmn:outgoing>
+      <bpmn:outgoing>fl_P1_1_executar_pse_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="q_e30" name="Exit 30 — entrada inválida">
+      <bpmn:documentation>Recusa de execução, não achado: "achado o operador aprende a ignorar; recusa, não".</bpmn:documentation>
+      <bpmn:incoming>fl_P1_1_executar_pse_3</bpmn:incoming>
+      <bpmn:errorEventDefinition id="eed_q_e30" />
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="q_x2" name="Modo?">
+      <bpmn:incoming>fl_P1_1_executar_pse_4</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_5</bpmn:outgoing>
+      <bpmn:outgoing>fl_P1_1_executar_pse_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="q_att" name="Validar atestação (escopo, prazo, alvo) + healthcheck">
+      <bpmn:documentation>ENTRADAS: authorization no config; tokens | TRANSFORMAÇÃO: contrato do Trabalho A | SAÍDAS: autorizado ou não</bpmn:documentation>
+      <bpmn:incoming>fl_P1_1_executar_pse_6</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="q_xa" name="Atestação válida? (sim segue)">
+      <bpmn:incoming>fl_P1_1_executar_pse_7</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_8</bpmn:outgoing>
+      <bpmn:outgoing>fl_P1_1_executar_pse_9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="q_ind" name="Checks A → indeterminados (nenhum byte emitido)">
+      <bpmn:documentation>ENTRADAS: atestação inválida | TRANSFORMAÇÃO: nenhuma requisição | SAÍDAS: checks_indeterminados (exit 20)</bpmn:documentation>
+      <bpmn:incoming>fl_P1_1_executar_pse_9</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="q_j" name="">
+      <bpmn:incoming>fl_P1_1_executar_pse_5</bpmn:incoming>
+      <bpmn:incoming>fl_P1_1_executar_pse_8</bpmn:incoming>
+      <bpmn:incoming>fl_P1_1_executar_pse_10</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="q_run" name="Executar cada check do catálogo">
+      <bpmn:documentation>ENTRADAS: código; catálogo (58 checks, régua em pse/data) | TRANSFORMAÇÃO: cada check vai para: executado, pulado (com motivo), indeterminado ou não habilitado | SAÍDAS: findings + destinos</bpmn:documentation>
+      <bpmn:incoming>fl_P1_1_executar_pse_11</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_12</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics isSequential="true" />
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="q_lau" name="Montar laudo com proveniência">
+      <bpmn:documentation>ENTRADAS: resultados | TRANSFORMAÇÃO: suite, suite_version, schema_version, catalog_hash, repo_commit, config_fingerprint, timestamp; bloco alcance | SAÍDAS: laudo</bpmn:documentation>
+      <bpmn:incoming>fl_P1_1_executar_pse_12</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="q_san" name="Sanitizar evidência (arquivo:linha, nunca o literal)">
+      <bpmn:documentation>ENTRADAS: laudo | TRANSFORMAÇÃO: remove CPF, e-mail, chave do texto | SAÍDAS: laudo sanitizado</bpmn:documentation>
+      <bpmn:incoming>fl_P1_1_executar_pse_13</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="q_x3" name="Laudo válido no schema?">
+      <bpmn:incoming>fl_P1_1_executar_pse_14</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_15</bpmn:outgoing>
+      <bpmn:outgoing>fl_P1_1_executar_pse_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="q_e30b" name="Exit 30 — defeito da suíte">
+      <bpmn:documentation>Evidência fora do schema não sai como evidência válida.</bpmn:documentation>
+      <bpmn:incoming>fl_P1_1_executar_pse_15</bpmn:incoming>
+      <bpmn:errorEventDefinition id="eed_q_e30b" />
+    </bpmn:endEvent>
+    <bpmn:businessRuleTask id="q_ver" name="Calcular veredito (DMN-1)">
+      <bpmn:documentation>ENTRADAS: findings por severidade; indeterminados | TRANSFORMAÇÃO: precedência 30 &gt; 10 &gt; 20 &gt; 11 &gt; 0 | SAÍDAS: exit_code no laudo</bpmn:documentation>
+      <bpmn:incoming>fl_P1_1_executar_pse_16</bpmn:incoming>
+      <bpmn:outgoing>fl_P1_1_executar_pse_17</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:endEvent id="q_e" name="Laudo + exit 0 / 10 / 11 / 20">
+      <bpmn:incoming>fl_P1_1_executar_pse_17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_0" sourceRef="q_s" targetRef="q_sel" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_1" sourceRef="q_sel" targetRef="q_val" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_2" sourceRef="q_val" targetRef="q_x1" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_3" sourceRef="q_x1" targetRef="q_e30" name="não" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_4" sourceRef="q_x1" targetRef="q_x2" name="sim" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_5" sourceRef="q_x2" targetRef="q_j" name="pse_inventory (piloto)" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_6" sourceRef="q_x2" targetRef="q_att" name="pse_passive / pse_active" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_7" sourceRef="q_att" targetRef="q_xa" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_8" sourceRef="q_xa" targetRef="q_j" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_9" sourceRef="q_xa" targetRef="q_ind" name="não" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_10" sourceRef="q_ind" targetRef="q_j" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_11" sourceRef="q_j" targetRef="q_run" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_12" sourceRef="q_run" targetRef="q_lau" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_13" sourceRef="q_lau" targetRef="q_san" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_14" sourceRef="q_san" targetRef="q_x3" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_15" sourceRef="q_x3" targetRef="q_e30b" name="não" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_16" sourceRef="q_x3" targetRef="q_ver" name="sim" />
+    <bpmn:sequenceFlow id="fl_P1_1_executar_pse_17" sourceRef="q_ver" targetRef="q_e" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="dia_P1_1_executar_pse"><bpmndi:BPMNPlane id="pl_P1_1_executar_pse" bpmnElement="col_P1_1_executar_pse">
+    <bpmndi:BPMNShape id="pool_P1_1_executar_pse_di" bpmnElement="pool_P1_1_executar_pse" isHorizontal="true"><dc:Bounds x="120" y="40" width="2745" height="600" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L11_pse_di" bpmnElement="L11_pse" isHorizontal="true"><dc:Bounds x="150" y="40" width="2715" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L11_err_di" bpmnElement="L11_err" isHorizontal="true"><dc:Bounds x="150" y="240" width="2715" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L11_a_di" bpmnElement="L11_a" isHorizontal="true"><dc:Bounds x="150" y="440" width="2715" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_s_di" bpmnElement="q_s"><dc:Bounds x="280" y="122" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="234" y="162" width="126" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_sel_di" bpmnElement="q_sel"><dc:Bounds x="408" y="100" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_val_di" bpmnElement="q_val"><dc:Bounds x="582" y="100" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_x1_di" bpmnElement="q_x1" isMarkerVisible="true"><dc:Bounds x="798" y="115" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="752" y="169" width="140" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_e30_di" bpmnElement="q_e30"><dc:Bounds x="804" y="322" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="760" y="362" width="126" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_x2_di" bpmnElement="q_x2" isMarkerVisible="true"><dc:Bounds x="972" y="115" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="928" y="169" width="140" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_att_di" bpmnElement="q_att"><dc:Bounds x="1108" y="500" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_xa_di" bpmnElement="q_xa" isMarkerVisible="true"><dc:Bounds x="1322" y="515" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1278" y="569" width="140" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_ind_di" bpmnElement="q_ind"><dc:Bounds x="1458" y="500" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_j_di" bpmnElement="q_j" isMarkerVisible="true"><dc:Bounds x="1672" y="115" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1628" y="169" width="140" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_run_di" bpmnElement="q_run"><dc:Bounds x="1808" y="100" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_lau_di" bpmnElement="q_lau"><dc:Bounds x="1982" y="100" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_san_di" bpmnElement="q_san"><dc:Bounds x="2158" y="100" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_x3_di" bpmnElement="q_x3" isMarkerVisible="true"><dc:Bounds x="2372" y="115" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2328" y="169" width="140" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_e30b_di" bpmnElement="q_e30b"><dc:Bounds x="2554" y="322" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2510" y="362" width="126" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_ver_di" bpmnElement="q_ver"><dc:Bounds x="2508" y="100" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="q_e_di" bpmnElement="q_e"><dc:Bounds x="2730" y="122" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2684" y="162" width="126" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_0_di" bpmnElement="fl_P1_1_executar_pse_0"><di:waypoint x="316" y="140" /><di:waypoint x="408" y="140" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_1_di" bpmnElement="fl_P1_1_executar_pse_1"><di:waypoint x="538" y="140" /><di:waypoint x="582" y="140" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_2_di" bpmnElement="fl_P1_1_executar_pse_2"><di:waypoint x="712" y="140" /><di:waypoint x="798" y="140" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_3_di" bpmnElement="fl_P1_1_executar_pse_3"><di:waypoint x="822" y="165" /><di:waypoint x="822" y="322" /><bpmndi:BPMNLabel><dc:Bounds x="828" y="244" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_4_di" bpmnElement="fl_P1_1_executar_pse_4"><di:waypoint x="848" y="140" /><di:waypoint x="972" y="140" /><bpmndi:BPMNLabel><dc:Bounds x="848" y="110" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_5_di" bpmnElement="fl_P1_1_executar_pse_5"><di:waypoint x="1022" y="140" /><di:waypoint x="1672" y="140" /><bpmndi:BPMNLabel><dc:Bounds x="1544" y="110" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_6_di" bpmnElement="fl_P1_1_executar_pse_6"><di:waypoint x="998" y="165" /><di:waypoint x="998" y="540" /><di:waypoint x="1108" y="540" /><bpmndi:BPMNLabel><dc:Bounds x="998" y="510" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_7_di" bpmnElement="fl_P1_1_executar_pse_7"><di:waypoint x="1238" y="540" /><di:waypoint x="1322" y="540" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_8_di" bpmnElement="fl_P1_1_executar_pse_8"><di:waypoint x="1348" y="515" /><di:waypoint x="1348" y="140" /><di:waypoint x="1672" y="140" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_9_di" bpmnElement="fl_P1_1_executar_pse_9"><di:waypoint x="1372" y="540" /><di:waypoint x="1458" y="540" /><bpmndi:BPMNLabel><dc:Bounds x="1372" y="510" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_10_di" bpmnElement="fl_P1_1_executar_pse_10"><di:waypoint x="1588" y="540" /><di:waypoint x="1630" y="540" /><di:waypoint x="1630" y="140" /><di:waypoint x="1672" y="140" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_11_di" bpmnElement="fl_P1_1_executar_pse_11"><di:waypoint x="1722" y="140" /><di:waypoint x="1808" y="140" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_12_di" bpmnElement="fl_P1_1_executar_pse_12"><di:waypoint x="1938" y="140" /><di:waypoint x="1982" y="140" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_13_di" bpmnElement="fl_P1_1_executar_pse_13"><di:waypoint x="2112" y="140" /><di:waypoint x="2158" y="140" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_14_di" bpmnElement="fl_P1_1_executar_pse_14"><di:waypoint x="2288" y="140" /><di:waypoint x="2372" y="140" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_15_di" bpmnElement="fl_P1_1_executar_pse_15"><di:waypoint x="2398" y="165" /><di:waypoint x="2398" y="340" /><di:waypoint x="2554" y="340" /><bpmndi:BPMNLabel><dc:Bounds x="2426" y="310" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_16_di" bpmnElement="fl_P1_1_executar_pse_16"><di:waypoint x="2422" y="140" /><di:waypoint x="2508" y="140" /><bpmndi:BPMNLabel><dc:Bounds x="2422" y="110" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P1_1_executar_pse_17_di" bpmnElement="fl_P1_1_executar_pse_17"><di:waypoint x="2638" y="140" /><di:waypoint x="2730" y="140" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNShape id="ann_P1_1_executar_pse_0_di" bpmnElement="ann_P1_1_executar_pse_0"><dc:Bounds x="210" y="655" width="400" height="60" /></bpmndi:BPMNShape>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>
