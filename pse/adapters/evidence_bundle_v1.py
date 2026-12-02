@@ -80,9 +80,26 @@ class AdapterError(Exception):
 
 
 def _sha256_dict(d: dict) -> str:
-    """Hash canônico de um dict (JSON sorted keys)."""
+    """Hash canônico de um dict (JSON sorted keys). Uso geral, NÃO é o hash do bundle."""
     canonical = json.dumps(d, sort_keys=True, ensure_ascii=False)
     return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def canonical_hash(document: dict) -> str:
+    """Hash canônico do evidence-bundle conforme ADR-002 do common-controls.
+
+    Recebe o documento `{"evidence_bundle": {...}}`, remove SOMENTE `integrity.canonical_hash`, serializa
+    JSON UTF-8 com chaves ordenadas, separadores compactos, ensure_ascii=False e allow_nan=False, e aplica
+    SHA-256. Antes da v0.22.x o adaptador usava outra serialização (espaços, sem o envelope) e todo bundle
+    era recusado pelo verificador do common-controls como "hash canônico não confere".
+    """
+    import copy
+    stripped = copy.deepcopy(document["evidence_bundle"])
+    if isinstance(stripped.get("integrity"), dict):
+        stripped["integrity"].pop("canonical_hash", None)
+    payload = json.dumps({"evidence_bundle": stripped}, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    return "sha256:" + hashlib.sha256(payload).hexdigest()
 
 
 def _evidence_fingerprint(check_id: str, laudo: dict) -> str:
@@ -92,7 +109,7 @@ def _evidence_fingerprint(check_id: str, laudo: dict) -> str:
         check_id,
         artifact.get("suite_version", ""),
         artifact.get("catalog_hash", ""),
-        artifact.get("repo_commit", ""),
+        artifact.get("repo_commit") or "",
     ]
     h = hashlib.sha256("|".join(parts).encode("utf-8"))
     return "sha256:" + h.hexdigest()
@@ -117,6 +134,34 @@ def _map_runner_kind(modo: str, local: bool) -> str:
     return "ci"
 
 
+import re as _re
+
+_NOME_ESCOPO = _re.compile(r"[^A-Za-z0-9+#.\- ]+")
+
+
+def scope_coverage(laudo: dict):
+    """Extensão OPCIONAL `scope_coverage` (ADR-008 do common-controls) a partir do bloco `alcance` do laudo.
+
+    Devolve None se o laudo não traz `alcance` (alcance NÃO declarado — nunca "completo"). Só linguagem e quantidade
+    de arquivos: nunca caminho, arquivo ou trecho. Nomes são normalizados ao padrão do contrato."""
+    al = laudo.get("alcance")
+    if not isinstance(al, dict):
+        return None
+
+    def agrega(itens):
+        acc: dict = {}
+        for it in itens or []:
+            nome = str(it.get("linguagem", "")).replace("(linguagem nao reconhecida)", "")
+            nome = _NOME_ESCOPO.sub("-", nome).strip(" -")[:40] or "desconhecida"
+            n = int(it.get("arquivos") or 0)
+            if n >= 1:
+                acc[nome] = acc.get(nome, 0) + n
+        return [{"kind": "language", "name": k, "files": v} for k, v in sorted(acc.items())]
+
+    return {"version": "1", "partial": agrega(al.get("alcance_parcial")),
+            "out_of_scope": agrega(al.get("fora_de_alcance"))}
+
+
 def adapt(laudo: dict, context: dict) -> dict:
     """Converte laudo-pse-1.0 em evidence-bundle/v1 draft.
 
@@ -139,9 +184,12 @@ def adapt(laudo: dict, context: dict) -> dict:
         raise AdapterError("laudo sem bloco artifact")
 
     # Validar proveniência essencial do laudo
-    suite_commit = artifact.get("repo_commit")
+    # `artifact.repo_commit` é o commit do REPOSITÓRIO AUDITADO, não o da suíte. O commit da suíte é
+    # declarado pelo contexto (`suite_commit`), que o CI preenche a partir da instalação fixada.
+    suite_commit = context.get("suite_commit") or artifact.get("repo_commit")
     if not suite_commit:
-        raise AdapterError("laudo sem artifact.repo_commit — proveniência da suíte ausente")
+        raise AdapterError("sem commit da suíte: informe `suite_commit` no contexto "
+                           "(artifact.repo_commit é o commit do alvo, e está ausente)")
 
     catalog_hash_raw = artifact.get("catalog_hash")
     if not catalog_hash_raw or not isinstance(catalog_hash_raw, str):
@@ -163,7 +211,7 @@ def adapt(laudo: dict, context: dict) -> dict:
     producer = {
         "suite_id": "pse-suite",
         "suite_version": artifact.get("suite_version", ""),
-        "suite_commit": artifact.get("repo_commit") or "0" * 40,
+        "suite_commit": suite_commit,
         "source_schema": artifact.get("schema_version", "laudo-pse-1.0"),
         "catalog_hash": "sha256:" + artifact.get("catalog_hash", ""),
         "local_execution": local_execution,
@@ -295,14 +343,17 @@ def adapt(laudo: dict, context: dict) -> dict:
         "integrity": {},  # preenchido abaixo
     }
 
-    # Hash canônico (excluindo o próprio integrity.canonical_hash)
-    bundle["integrity"] = {
-        "canonical_hash": _sha256_dict({k: v for k, v in bundle.items()
-                                         if k != "integrity"})
-    }
+    # Extensão opcional (ADR-008). OPT-IN: bundle com o campo é recusado por validadores do esquema antigo
+    # (additionalProperties: false), então só se emite quando o consumidor já aceita.
+    if context.get("include_scope_coverage"):
+        sc = scope_coverage(laudo)
+        if sc is not None:
+            bundle["scope_coverage"] = sc
 
     # Shape do contrato: o documento é {"evidence_bundle": {...}}
-    return {"evidence_bundle": bundle}
+    document = {"evidence_bundle": bundle}
+    bundle["integrity"] = {"canonical_hash": canonical_hash(document)}
+    return document
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -316,6 +367,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="caminho do assurance-context JSON")
     parser.add_argument("--output", required=True,
                         help="caminho de saída do bundle JSON")
+    parser.add_argument("--include-scope-coverage", action="store_true",
+                        help="emite a extensão opcional scope_coverage (ADR-008); só use se o consumidor "
+                             "já aceita o campo — o esquema antigo o recusa")
     args = parser.parse_args(argv)
 
     try:
@@ -330,6 +384,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"✗ não consegui ler context: {e}", file=sys.stderr)
         return 2
 
+    if args.include_scope_coverage:
+        context["include_scope_coverage"] = True
     try:
         bundle = adapt(laudo, context)
     except AdapterError as e:

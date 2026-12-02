@@ -54,6 +54,10 @@ A suíte (`docs/reconhecimento/`) pré-classifica em 3 classes; a revisora decid
 `event-log.schema.json` define um evento por linha (JSON Lines): `case_id` = impressão do achado,
 `activity` ∈ {detectado, triado, escalonado, corrigido, exceção-registrada, exceção-vencida, resolvido, reaberto},
 `timestamp`, `actor` (papel, nunca nome), `commit`, `suite_version`, `catalog_hash`, `check_id`, `state`.
+Gerar o log: `pse eventlog --input laudo.json [--input outro-laudo.json …] [--triagem triagem.jsonl] --output eventos.jsonl`.
+`case_id` é o **mesmo** `pseFinding/v1` do SARIF (não depende da linha: o achado que muda de lugar continua o mesmo caso);
+`detectado` sai do laudo; o resto vem do registro de triagem, que só aceita campos de lista fechada (papel, estado, pré-classe,
+prazo de exceção) — **sem nome de pessoa nem texto livre**, e nada do conteúdo do achado (arquivo, linha, trecho) entra no log.
 Com ele mede-se o processo **real × desenhado**: tempo até a triagem, retrabalho, achados que voltam.
 
 ## Caso real por trás do P3 e da DMN-4 (03/11 a 02/12/2026)

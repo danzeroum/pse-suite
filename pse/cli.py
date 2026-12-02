@@ -155,6 +155,9 @@ def _subcomando(nome: str):
     if nome == "evidence-bundle":
         from pse.adapters import evidence_bundle_v1
         return evidence_bundle_v1.main
+    if nome == "eventlog":
+        from pse import eventlog
+        return eventlog.main
     if nome == "sarif":
         from pse import sarif
         return sarif.main
