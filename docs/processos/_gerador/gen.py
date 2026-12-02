@@ -26,7 +26,7 @@ def kind(t): return KIND.get(t, 'task')
 
 
 def build(pid, nome, lanes, nodes, flows, doc, annotations=()):
-    """nodes: (id, tipo, nome, raia, coluna, doc[, extra]); flows: (origem, destino[, rótulo]).
+    """nodes: (id, tipo, nome, raia, coluna, doc[, extra]); flows: (origem, destino[, rótulo[, folga da volta]]).
     Para boundary: extra = id da atividade; para multi-instância: extra='multi'; para 'sub' com chamada: doc cita o processo."""
     li = {l[0]: i for i, l in enumerate(lanes)}
     pos, shapes = {}, []
@@ -121,7 +121,8 @@ def build(pid, nome, lanes, nodes, flows, doc, annotations=()):
                 else:
                     pts = [(sx, sy), (mx, sy), (mx, ty), (tx, ty)]
         else:  # volta: passa por baixo da raia de origem
-            bottom = max(s[1] + s[3], t[1] + t[3]) + 22
+            folga = f[3] if len(f) > 3 else 22   # volta longa: passa abaixo dos rótulos dos eventos/losangos
+            bottom = max(s[1] + s[3], t[1] + t[3]) + folga
             sx2, sy2 = s[0] + s[2] / 2, s[1] + s[3]
             tx2, ty2 = t[0] + t[2] / 2, t[1] + t[3]
             pts = [(sx2, sy2), (sx2, bottom), (tx2, bottom), (tx2, ty2)]
@@ -159,7 +160,7 @@ PROC.append(build('P0_visao_geral', 'P0 · Prática PSE Suite — visão geral (
    ('p0_p2', 'sub', 'MEIO · P2 Triagem humana (5 estados, prazo 5 dias úteis)', 'L0_gov', 3, E('achados do laudo', 'classificar cada achado (DMN-2)', 'estado por achado + registro no log de triagem')),
    ('p0_x', 'xor', 'Tratamento?', 'L0_gov', 4, 'Decisão a partir do estado de triagem.'),
    ('p0_fix', 'task', 'FIM · Corrigir o código', 'L0_eq', 5, E('achado confirmado', 'correção e novo commit', 'próximo laudo confirma a correção')),
-   ('p0_p3', 'sub', 'FIM · P3 Exceção / aceite de risco', 'L0_gov', 5, E('achado confirmado sem correção imediata', 'pedido, aprovação independente, registro com vencimento', 'exceção registrada')),
+   ('p0_p3', 'sub', 'FIM · P3 Exceção / aceite de risco', 'L0_gov', 5, E('achado confirmado sem correção imediata', 'pedido, aprovação independente, registro com vencimento; vencida sem decisão, trava', 'exceção registrada e autorização independente')),
    ('p0_p4', 'sub', 'FIM · P4 Calibrar e publicar a régua', 'L0_auto', 5, E('falsos positivos e buracos', 'ajuste de check ou buraco honesto; release; manifesto no common-controls', 'nova versão da régua em uso')),
    ('p0_j', 'xor', '', 'L0_gov', 6, ''),
    ('p0_p5', 'sub', 'FIM · P5 Traduzir para controles, perfis e GRC', 'L0_auto', 7, E('laudo', 'evidence bundle → controles comuns → perfis ISO/NIST/LGPD/OWASP → OSCAL → plano GRC', 'OSCAL AR; plano dry-run')),
@@ -260,26 +261,38 @@ PROC.append(build('P2_triagem', 'P2 · Triagem humana dos achados',
   ['Pré-classe da suíte (violação provável / falso positivo provável / incerto) é sugestão; o estado final é decisão humana (DMN-2).']))
 
 # ================================================================ P3 — exceção
-PROC.append(build('P3_excecao', 'P3 · Exceção e aceite de risco (com vencimento)',
-  [('L3_resp', 'Responsável pelo repositório (solicita)'), ('L3_apr', 'Aprovador(a) independente'), ('L3_gov', 'Governança (registro)')],
+# A trava no vencimento e a autoridade independente vêm de um caso real (03/11 a 02/12/2026), em que
+# uma exceção venceu sem decisão e a esteira travou sozinha. Implementação viva FORA desta suíte:
+# danzeroum/harness-authority (authority/verify_refs.py::classificar) e danzeroum/project
+# (ci/audit_governance.py, external_audit). Ver DMN-4.
+PROC.append(build('P3_excecao', 'P3 · Exceção e aceite de risco (com vencimento e autoridade independente)',
+  [('L3_resp', 'Responsável pelo repositório (solicita)'), ('L3_apr', 'Aprovador(a) independente'),
+   ('L3_gov', 'Governança (registro)'), ('L3_aut', 'Autoridade independente (emite a autorização)')],
   [
    ('x_s', 'start', 'Achado confirmado sem correção imediata', 'L3_resp', 0, ''),
-   ('x_ped', 'user', 'Preparar pedido: risco, dono, prazo, controles compensatórios', 'L3_resp', 1, E('achado confirmado', 'justificativa', 'pedido de exceção')),
+   ('x_ped', 'user', 'Preparar pedido: risco, dono, prazo, controles compensatórios', 'L3_resp', 1, E('achado confirmado (ou exceção a renovar)', 'justificativa e, na renovação, o fato novo', 'pedido de exceção')),
    ('x_x1', 'xor', 'Pedido completo?', 'L3_resp', 2, 'Campos exigidos pelo common-controls: risk_id, owner, approved_by, expiry_date, compensating_controls.'),
    ('x_av', 'user', 'Avaliar o pedido', 'L3_apr', 3, E('pedido', 'análise independente de quem pediu', 'aprovado ou recusado')),
    ('x_x2', 'xor', 'Aprovado?', 'L3_apr', 4, ''),
    ('x_cor', 'user', 'Corrigir o código (volta ao tratamento)', 'L3_resp', 5, E('recusa', 'correção', 'novo commit')),
    ('x_e1', 'end', 'Corrigido', 'L3_resp', 6, ''),
-   ('x_reg', 'service', 'Registrar exceção com vencimento', 'L3_gov', 5, E('pedido aprovado', 'registro no project', 'exceção ativa (não satisfaz controle: só documenta o risco)')),
-   ('x_t', 'timer', 'Data de vencimento', 'L3_gov', 6, ''),
-   ('x_rev', 'user', 'Reabrir o achado e revalidar', 'L3_gov', 7, E('exceção vencida', 'rodar o laudo atual', 'achado ainda existe?')),
-   ('x_x3', 'xor', 'Ainda necessário?', 'L3_gov', 8, ''),
-   ('x_e2', 'end', 'Exceção encerrada', 'L3_gov', 9, ''),
+   ('x_reg', 'service', 'Registrar exceção com vencimento', 'L3_gov', 5, E('pedido aprovado', 'registro no projeto consumidor', 'exceção ativa (não satisfaz controle: só documenta o risco)')),
+   ('x_aut', 'service', 'Verificar e emitir a autorização com validade', 'L3_aut', 6, E('configuração real + exceções vigentes', 'conferir de fora; quem pediu não emite', 'autorização (atestado) com validade e emissor identificado')),
+   ('x_t', 'timer', 'Data de vencimento da exceção', 'L3_gov', 7, ''),
+   ('x_x4', 'xor', 'Redecidida antes do vencimento?', 'L3_gov', 8, 'DMN-4 decide se a esteira passa.'),
+   ('x_trava', 'service', 'Reprovar; a autorização expira e a esteira trava sozinha', 'L3_aut', 9, E('exceção vencida sem decisão', 'a exceção volta a ser lacuna (DMN-4: trava)', 'esteira bloqueada até nova decisão; nada é liberado por esquecimento')),
+   ('x_rev', 'user', 'Reabrir o achado e redecidir por escrito', 'L3_gov', 10, E('exceção vencida ou a vencer', 'rodar o laudo atual; registrar motivo, fato novo e nova data — nada é apagado', 'decisão registrada')),
+   ('x_x3', 'xor', 'Ainda necessário?', 'L3_gov', 11, ''),
+   ('x_e2', 'end', 'Exceção encerrada', 'L3_gov', 12, ''),
   ],
   [('x_s', 'x_ped'), ('x_ped', 'x_x1'), ('x_x1', 'x_ped', 'não'), ('x_x1', 'x_av', 'sim'), ('x_av', 'x_x2'),
-   ('x_x2', 'x_cor', 'não'), ('x_cor', 'x_e1'), ('x_x2', 'x_reg', 'sim'), ('x_reg', 'x_t'), ('x_t', 'x_rev'), ('x_rev', 'x_x3'),
-   ('x_x3', 'x_ped', 'sim: renovar'), ('x_x3', 'x_e2', 'não')],
-  'Exceção pertence ao projeto consumidor, nunca à suíte. Sem prazo, "aceito" vira "esquecido".'))
+   ('x_x2', 'x_cor', 'não'), ('x_cor', 'x_e1'), ('x_x2', 'x_reg', 'sim'), ('x_reg', 'x_aut'), ('x_aut', 'x_t'),
+   ('x_t', 'x_x4'), ('x_x4', 'x_rev', 'sim'), ('x_x4', 'x_trava', 'não'), ('x_trava', 'x_rev'), ('x_rev', 'x_x3'),
+   ('x_x3', 'x_ped', 'sim: renovar', 62), ('x_x3', 'x_e2', 'não')],
+  'Exceção pertence ao projeto consumidor, nunca à suíte. Sem prazo, "aceito" vira "esquecido". '
+  'Vencida sem decisão, a esteira trava sozinha; só a autoridade independente reemite a autorização.',
+  annotations=('Caso real: exceção aceita até 03/11/2026 venceu sem decisão; a autoridade reprovou em 04/11, '
+               'a autorização expirou em 07/11 e a esteira ficou travada até a redecisão e reemissão em 02/12.',)))
 
 # ================================================================ P4 — calibrar e publicar a régua
 PROC.append(build('P4_calibrar_publicar_regua', 'P4 · Calibrar, publicar e propagar a régua',
@@ -400,4 +413,19 @@ dmn('DMN3_avaliacao_controle', 'DMN-3 · Estado de um controle comum (common-con
      ['false', 'false', 'true', 'false', 'false', '"indeterminate"', '"not-satisfied"', 'Controle planned não pode ser satisfeito']],
     doc='Fonte: common-controls docs/OSCAL_ASSESSMENT_RESULTS.md (v0.2.0). Itens de perfil ISO/NIST/LGPD/OWASP: sempre not-satisfied com requires-human-review, mesmo com todos os controles satisfeitos.')
 
-print('ok', len(PROC), 'processos + 3 DMN em', OUT)
+dmn('DMN4_pode_passar', 'DMN-4 · Pode passar? (exceção com prazo e autorização independente)',
+    [('Toda exceção aceita está no prazo (ou não há exceção)?', 'excecao_no_prazo', 'boolean'),
+     ('A autorização (atestado) está dentro da validade?', 'autorizacao_valida', 'boolean'),
+     ('Emitida pela autoridade independente?', 'emissor_independente', 'boolean')],
+    [('Resultado', 'resultado', 'string')],
+    [['-', '-', 'false', '"trava e acusa"', 'Autorização escrita por quem é auditado: achado próprio, mesmo que também esteja vencida'],
+     ['false', '-', '-', '"trava"', 'Exceção vencida sem decisão volta a ser lacuna; a autoridade deixa de emitir'],
+     ['-', 'false', '-', '"trava"', 'Autorização expirada bloqueia do mesmo modo que ausente'],
+     ['true', 'true', 'true', '"passa"', 'Única combinação que libera']],
+    doc='Princípio fail-closed: qualquer "não" trava. A PSE Suite não tem válvula de exceção no código (pse/cli.py); '
+        'a implementação viva está no consumidor: danzeroum/harness-authority authority/verify_refs.py::classificar '
+        '(a observação vira lacuna passado o "ate") e danzeroum/project ci/audit_governance.py (atestado expirado e '
+        'EMISSOR-NAO-AUTORIZADO, ambos críticos). No caso real, a autoridade reprovou em 04/11 e a esteira travou em 07/11, '
+        'quando a última autorização expirou.')
+
+print('ok', len(PROC), 'processos + 4 DMN em', OUT)

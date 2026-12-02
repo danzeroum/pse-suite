@@ -41,7 +41,7 @@
       <bpmn:outgoing>fl_P0_visao_geral_7</bpmn:outgoing>
     </bpmn:task>
     <bpmn:subProcess id="p0_p3" name="FIM · P3 Exceção / aceite de risco">
-      <bpmn:documentation>ENTRADAS: achado confirmado sem correção imediata | TRANSFORMAÇÃO: pedido, aprovação independente, registro com vencimento | SAÍDAS: exceção registrada</bpmn:documentation>
+      <bpmn:documentation>ENTRADAS: achado confirmado sem correção imediata | TRANSFORMAÇÃO: pedido, aprovação independente, registro com vencimento; vencida sem decisão, trava | SAÍDAS: exceção registrada e autorização independente</bpmn:documentation>
       <bpmn:incoming>fl_P0_visao_geral_5</bpmn:incoming>
       <bpmn:outgoing>fl_P0_visao_geral_8</bpmn:outgoing>
     </bpmn:subProcess>
