@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/danzeroum/pse-suite/processos/event-log-1.0.json",
+  "title": "Log de eventos da prática PSE (process mining) — um evento por linha (JSON Lines)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["case_id", "activity", "timestamp", "actor", "commit", "suite_version", "catalog_hash", "check_id"],
+  "properties": {
+    "case_id": {"type": "string", "description": "Impressão estável do achado (ex.: partialFingerprints pseFinding/v1 do SARIF). Caso = achado."},
+    "activity": {"enum": ["detectado", "triado", "escalonado", "corrigido", "excecao-registrada", "excecao-vencida", "resolvido", "reaberto"]},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "actor": {"enum": ["esteira", "pse-suite", "revisor", "responsavel", "dono-do-contexto", "aprovador", "mantenedor"], "description": "Papel, nunca nome de pessoa."},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+    "suite_version": {"type": "string"},
+    "catalog_hash": {"type": "string"},
+    "check_id": {"type": "string", "pattern": "^[PSE]-[0-9]{2}$"},
+    "severity": {"enum": ["CRITICO", "ALTO", "MEDIO", "BAIXO", "INFO"]},
+    "state": {"enum": ["Confirmado no escopo", "Possível falso positivo", "Ausência de evidência", "Dependente de contexto", "Fora de alcance"], "description": "Preenchido a partir de 'triado'."},
+    "pre_class": {"enum": ["VIOLACAO-PROVAVEL", "FALSO-POSITIVO-PROVAVEL", "INCERTO"]},
+    "exception_expiry": {"type": "string", "format": "date", "description": "Só em excecao-registrada."}
+  }
+}
