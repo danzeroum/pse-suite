@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" id="defs_DMN4_pode_passar" name="DMN-4 · Pode passar? (exceção com prazo e autorização independente)" namespace="https://github.com/danzeroum/pse-suite/processos">
+  <decision id="DMN4_pode_passar" name="DMN-4 · Pode passar? (exceção com prazo e autorização independente)">
+    <description>Princípio fail-closed: qualquer "não" trava. A PSE Suite não tem válvula de exceção no código (pse/cli.py); a implementação viva está no consumidor: danzeroum/harness-authority authority/verify_refs.py::classificar (a observação vira lacuna passado o "ate") e danzeroum/project ci/audit_governance.py (atestado expirado e EMISSOR-NAO-AUTORIZADO, ambos críticos). No caso real, a autoridade reprovou em 04/11 e a esteira travou em 07/11, quando a última autorização expirou.</description>
+    <decisionTable id="dt_DMN4_pode_passar" hitPolicy="FIRST">
+      <input id="in_DMN4_pode_passar_0" label="Toda exceção aceita está no prazo (ou não há exceção)?"><inputExpression id="ie_DMN4_pode_passar_0" typeRef="boolean"><text>excecao_no_prazo</text></inputExpression></input>
+      <input id="in_DMN4_pode_passar_1" label="A autorização (atestado) está dentro da validade?"><inputExpression id="ie_DMN4_pode_passar_1" typeRef="boolean"><text>autorizacao_valida</text></inputExpression></input>
+      <input id="in_DMN4_pode_passar_2" label="Emitida pela autoridade independente?"><inputExpression id="ie_DMN4_pode_passar_2" typeRef="boolean"><text>emissor_independente</text></inputExpression></input>
+      <output id="out_DMN4_pode_passar_0" label="Resultado" name="resultado" typeRef="string" />
+      <rule id="r_DMN4_pode_passar_0"><description>Autorização escrita por quem é auditado: achado próprio, mesmo que também esteja vencida</description>
+        <inputEntry id="ie_DMN4_pode_passar_0_0"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN4_pode_passar_0_1"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN4_pode_passar_0_2"><text>false</text></inputEntry>
+        <outputEntry id="oe_DMN4_pode_passar_0_0"><text>"trava e acusa"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN4_pode_passar_1"><description>Exceção vencida sem decisão volta a ser lacuna; a autoridade deixa de emitir</description>
+        <inputEntry id="ie_DMN4_pode_passar_1_0"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN4_pode_passar_1_1"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN4_pode_passar_1_2"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN4_pode_passar_1_0"><text>"trava"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN4_pode_passar_2"><description>Autorização expirada bloqueia do mesmo modo que ausente</description>
+        <inputEntry id="ie_DMN4_pode_passar_2_0"><text>-</text></inputEntry>
+        <inputEntry id="ie_DMN4_pode_passar_2_1"><text>false</text></inputEntry>
+        <inputEntry id="ie_DMN4_pode_passar_2_2"><text>-</text></inputEntry>
+        <outputEntry id="oe_DMN4_pode_passar_2_0"><text>"trava"</text></outputEntry>
+      </rule>
+      <rule id="r_DMN4_pode_passar_3"><description>Única combinação que libera</description>
+        <inputEntry id="ie_DMN4_pode_passar_3_0"><text>true</text></inputEntry>
+        <inputEntry id="ie_DMN4_pode_passar_3_1"><text>true</text></inputEntry>
+        <inputEntry id="ie_DMN4_pode_passar_3_2"><text>true</text></inputEntry>
+        <outputEntry id="oe_DMN4_pode_passar_3_0"><text>"passa"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI><dmndi:DMNDiagram id="dd_DMN4_pode_passar"><dmndi:DMNShape id="ds_DMN4_pode_passar" dmnElementRef="DMN4_pode_passar"><dc:Bounds height="80" width="180" x="160" y="100" /></dmndi:DMNShape></dmndi:DMNDiagram></dmndi:DMNDI>
+</definitions>

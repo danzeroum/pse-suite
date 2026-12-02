@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs_P3_excecao" targetNamespace="https://github.com/danzeroum/pse-suite/processos" exporter="gen.py" exporterVersion="1.0">
-  <bpmn:collaboration id="col_P3_excecao"><bpmn:documentation>Exceção pertence ao projeto consumidor, nunca à suíte. Sem prazo, "aceito" vira "esquecido".</bpmn:documentation><bpmn:participant id="pool_P3_excecao" name="P3 · Exceção e aceite de risco (com vencimento)" processRef="P3_excecao" />
+  <bpmn:collaboration id="col_P3_excecao"><bpmn:documentation>Exceção pertence ao projeto consumidor, nunca à suíte. Sem prazo, "aceito" vira "esquecido". Vencida sem decisão, a esteira trava sozinha; só a autoridade independente reemite a autorização.</bpmn:documentation><bpmn:participant id="pool_P3_excecao" name="P3 · Exceção e aceite de risco (com vencimento e autoridade independente)" processRef="P3_excecao" />
+    <bpmn:textAnnotation id="ann_P3_excecao_0"><bpmn:text>Caso real: exceção aceita até 03/11/2026 venceu sem decisão; a autoridade reprovou em 04/11, a autorização expirou em 07/11 e a esteira ficou travada até a redecisão e reemissão em 02/12.</bpmn:text></bpmn:textAnnotation>
   </bpmn:collaboration>
-  <bpmn:process id="P3_excecao" name="P3 · Exceção e aceite de risco (com vencimento)" isExecutable="false">
+  <bpmn:process id="P3_excecao" name="P3 · Exceção e aceite de risco (com vencimento e autoridade independente)" isExecutable="false">
     <bpmn:laneSet id="ls_P3_excecao">
       <bpmn:lane id="L3_resp" name="Responsável pelo repositório (solicita)"><bpmn:flowNodeRef>x_s</bpmn:flowNodeRef><bpmn:flowNodeRef>x_ped</bpmn:flowNodeRef><bpmn:flowNodeRef>x_x1</bpmn:flowNodeRef><bpmn:flowNodeRef>x_cor</bpmn:flowNodeRef><bpmn:flowNodeRef>x_e1</bpmn:flowNodeRef></bpmn:lane>
       <bpmn:lane id="L3_apr" name="Aprovador(a) independente"><bpmn:flowNodeRef>x_av</bpmn:flowNodeRef><bpmn:flowNodeRef>x_x2</bpmn:flowNodeRef></bpmn:lane>
-      <bpmn:lane id="L3_gov" name="Governança (registro)"><bpmn:flowNodeRef>x_reg</bpmn:flowNodeRef><bpmn:flowNodeRef>x_t</bpmn:flowNodeRef><bpmn:flowNodeRef>x_rev</bpmn:flowNodeRef><bpmn:flowNodeRef>x_x3</bpmn:flowNodeRef><bpmn:flowNodeRef>x_e2</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="L3_gov" name="Governança (registro)"><bpmn:flowNodeRef>x_reg</bpmn:flowNodeRef><bpmn:flowNodeRef>x_t</bpmn:flowNodeRef><bpmn:flowNodeRef>x_x4</bpmn:flowNodeRef><bpmn:flowNodeRef>x_rev</bpmn:flowNodeRef><bpmn:flowNodeRef>x_x3</bpmn:flowNodeRef><bpmn:flowNodeRef>x_e2</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="L3_aut" name="Autoridade independente (emite a autorização)"><bpmn:flowNodeRef>x_aut</bpmn:flowNodeRef><bpmn:flowNodeRef>x_trava</bpmn:flowNodeRef></bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="x_s" name="Achado confirmado sem correção imediata">
       <bpmn:outgoing>fl_P3_excecao_0</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:userTask id="x_ped" name="Preparar pedido: risco, dono, prazo, controles compensatórios">
-      <bpmn:documentation>ENTRADAS: achado confirmado | TRANSFORMAÇÃO: justificativa | SAÍDAS: pedido de exceção</bpmn:documentation>
+      <bpmn:documentation>ENTRADAS: achado confirmado (ou exceção a renovar) | TRANSFORMAÇÃO: justificativa e, na renovação, o fato novo | SAÍDAS: pedido de exceção</bpmn:documentation>
       <bpmn:incoming>fl_P3_excecao_0</bpmn:incoming>
       <bpmn:incoming>fl_P3_excecao_2</bpmn:incoming>
-      <bpmn:incoming>fl_P3_excecao_11</bpmn:incoming>
+      <bpmn:incoming>fl_P3_excecao_15</bpmn:incoming>
       <bpmn:outgoing>fl_P3_excecao_1</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:exclusiveGateway id="x_x1" name="Pedido completo?">
@@ -43,27 +45,44 @@
       <bpmn:incoming>fl_P3_excecao_6</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:serviceTask id="x_reg" name="Registrar exceção com vencimento">
-      <bpmn:documentation>ENTRADAS: pedido aprovado | TRANSFORMAÇÃO: registro no project | SAÍDAS: exceção ativa (não satisfaz controle: só documenta o risco)</bpmn:documentation>
+      <bpmn:documentation>ENTRADAS: pedido aprovado | TRANSFORMAÇÃO: registro no projeto consumidor | SAÍDAS: exceção ativa (não satisfaz controle: só documenta o risco)</bpmn:documentation>
       <bpmn:incoming>fl_P3_excecao_7</bpmn:incoming>
       <bpmn:outgoing>fl_P3_excecao_8</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:intermediateCatchEvent id="x_t" name="Data de vencimento">
+    <bpmn:serviceTask id="x_aut" name="Verificar e emitir a autorização com validade">
+      <bpmn:documentation>ENTRADAS: configuração real + exceções vigentes | TRANSFORMAÇÃO: conferir de fora; quem pediu não emite | SAÍDAS: autorização (atestado) com validade e emissor identificado</bpmn:documentation>
       <bpmn:incoming>fl_P3_excecao_8</bpmn:incoming>
       <bpmn:outgoing>fl_P3_excecao_9</bpmn:outgoing>
-      <bpmn:timerEventDefinition id="ted_x_t" />
-    </bpmn:intermediateCatchEvent>
-    <bpmn:userTask id="x_rev" name="Reabrir o achado e revalidar">
-      <bpmn:documentation>ENTRADAS: exceção vencida | TRANSFORMAÇÃO: rodar o laudo atual | SAÍDAS: achado ainda existe?</bpmn:documentation>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="x_t" name="Data de vencimento da exceção">
       <bpmn:incoming>fl_P3_excecao_9</bpmn:incoming>
       <bpmn:outgoing>fl_P3_excecao_10</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:exclusiveGateway id="x_x3" name="Ainda necessário?">
+      <bpmn:timerEventDefinition id="ted_x_t" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="x_x4" name="Redecidida antes do vencimento?">
+      <bpmn:documentation>DMN-4 decide se a esteira passa.</bpmn:documentation>
       <bpmn:incoming>fl_P3_excecao_10</bpmn:incoming>
       <bpmn:outgoing>fl_P3_excecao_11</bpmn:outgoing>
       <bpmn:outgoing>fl_P3_excecao_12</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="x_e2" name="Exceção encerrada">
+    <bpmn:serviceTask id="x_trava" name="Reprovar; a autorização expira e a esteira trava sozinha">
+      <bpmn:documentation>ENTRADAS: exceção vencida sem decisão | TRANSFORMAÇÃO: a exceção volta a ser lacuna (DMN-4: trava) | SAÍDAS: esteira bloqueada até nova decisão; nada é liberado por esquecimento</bpmn:documentation>
       <bpmn:incoming>fl_P3_excecao_12</bpmn:incoming>
+      <bpmn:outgoing>fl_P3_excecao_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="x_rev" name="Reabrir o achado e redecidir por escrito">
+      <bpmn:documentation>ENTRADAS: exceção vencida ou a vencer | TRANSFORMAÇÃO: rodar o laudo atual; registrar motivo, fato novo e nova data — nada é apagado | SAÍDAS: decisão registrada</bpmn:documentation>
+      <bpmn:incoming>fl_P3_excecao_11</bpmn:incoming>
+      <bpmn:incoming>fl_P3_excecao_13</bpmn:incoming>
+      <bpmn:outgoing>fl_P3_excecao_14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="x_x3" name="Ainda necessário?">
+      <bpmn:incoming>fl_P3_excecao_14</bpmn:incoming>
+      <bpmn:outgoing>fl_P3_excecao_15</bpmn:outgoing>
+      <bpmn:outgoing>fl_P3_excecao_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="x_e2" name="Exceção encerrada">
+      <bpmn:incoming>fl_P3_excecao_16</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="fl_P3_excecao_0" sourceRef="x_s" targetRef="x_ped" />
     <bpmn:sequenceFlow id="fl_P3_excecao_1" sourceRef="x_ped" targetRef="x_x1" />
@@ -73,17 +92,22 @@
     <bpmn:sequenceFlow id="fl_P3_excecao_5" sourceRef="x_x2" targetRef="x_cor" name="não" />
     <bpmn:sequenceFlow id="fl_P3_excecao_6" sourceRef="x_cor" targetRef="x_e1" />
     <bpmn:sequenceFlow id="fl_P3_excecao_7" sourceRef="x_x2" targetRef="x_reg" name="sim" />
-    <bpmn:sequenceFlow id="fl_P3_excecao_8" sourceRef="x_reg" targetRef="x_t" />
-    <bpmn:sequenceFlow id="fl_P3_excecao_9" sourceRef="x_t" targetRef="x_rev" />
-    <bpmn:sequenceFlow id="fl_P3_excecao_10" sourceRef="x_rev" targetRef="x_x3" />
-    <bpmn:sequenceFlow id="fl_P3_excecao_11" sourceRef="x_x3" targetRef="x_ped" name="sim: renovar" />
-    <bpmn:sequenceFlow id="fl_P3_excecao_12" sourceRef="x_x3" targetRef="x_e2" name="não" />
+    <bpmn:sequenceFlow id="fl_P3_excecao_8" sourceRef="x_reg" targetRef="x_aut" />
+    <bpmn:sequenceFlow id="fl_P3_excecao_9" sourceRef="x_aut" targetRef="x_t" />
+    <bpmn:sequenceFlow id="fl_P3_excecao_10" sourceRef="x_t" targetRef="x_x4" />
+    <bpmn:sequenceFlow id="fl_P3_excecao_11" sourceRef="x_x4" targetRef="x_rev" name="sim" />
+    <bpmn:sequenceFlow id="fl_P3_excecao_12" sourceRef="x_x4" targetRef="x_trava" name="não" />
+    <bpmn:sequenceFlow id="fl_P3_excecao_13" sourceRef="x_trava" targetRef="x_rev" />
+    <bpmn:sequenceFlow id="fl_P3_excecao_14" sourceRef="x_rev" targetRef="x_x3" />
+    <bpmn:sequenceFlow id="fl_P3_excecao_15" sourceRef="x_x3" targetRef="x_ped" name="sim: renovar" />
+    <bpmn:sequenceFlow id="fl_P3_excecao_16" sourceRef="x_x3" targetRef="x_e2" name="não" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="dia_P3_excecao"><bpmndi:BPMNPlane id="pl_P3_excecao" bpmnElement="col_P3_excecao">
-    <bpmndi:BPMNShape id="pool_P3_excecao_di" bpmnElement="pool_P3_excecao" isHorizontal="true"><dc:Bounds x="120" y="40" width="1870" height="600" /></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="L3_resp_di" bpmnElement="L3_resp" isHorizontal="true"><dc:Bounds x="150" y="40" width="1840" height="200" /></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="L3_apr_di" bpmnElement="L3_apr" isHorizontal="true"><dc:Bounds x="150" y="240" width="1840" height="200" /></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="L3_gov_di" bpmnElement="L3_gov" isHorizontal="true"><dc:Bounds x="150" y="440" width="1840" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="pool_P3_excecao_di" bpmnElement="pool_P3_excecao" isHorizontal="true"><dc:Bounds x="120" y="40" width="2395" height="800" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L3_resp_di" bpmnElement="L3_resp" isHorizontal="true"><dc:Bounds x="150" y="40" width="2365" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L3_apr_di" bpmnElement="L3_apr" isHorizontal="true"><dc:Bounds x="150" y="240" width="2365" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L3_gov_di" bpmnElement="L3_gov" isHorizontal="true"><dc:Bounds x="150" y="440" width="2365" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="L3_aut_di" bpmnElement="L3_aut" isHorizontal="true"><dc:Bounds x="150" y="640" width="2365" height="200" /></bpmndi:BPMNShape>
     <bpmndi:BPMNShape id="x_s_di" bpmnElement="x_s"><dc:Bounds x="280" y="122" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="234" y="162" width="126" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
     <bpmndi:BPMNShape id="x_ped_di" bpmnElement="x_ped"><dc:Bounds x="408" y="100" width="130" height="80" /></bpmndi:BPMNShape>
     <bpmndi:BPMNShape id="x_x1_di" bpmnElement="x_x1" isMarkerVisible="true"><dc:Bounds x="622" y="115" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="578" y="169" width="140" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
@@ -92,10 +116,13 @@
     <bpmndi:BPMNShape id="x_cor_di" bpmnElement="x_cor"><dc:Bounds x="1108" y="100" width="130" height="80" /></bpmndi:BPMNShape>
     <bpmndi:BPMNShape id="x_e1_di" bpmnElement="x_e1"><dc:Bounds x="1330" y="122" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1284" y="162" width="126" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
     <bpmndi:BPMNShape id="x_reg_di" bpmnElement="x_reg"><dc:Bounds x="1108" y="500" width="130" height="80" /></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="x_t_di" bpmnElement="x_t"><dc:Bounds x="1330" y="522" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1284" y="562" width="126" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="x_rev_di" bpmnElement="x_rev"><dc:Bounds x="1458" y="500" width="130" height="80" /></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="x_x3_di" bpmnElement="x_x3" isMarkerVisible="true"><dc:Bounds x="1672" y="515" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1628" y="569" width="140" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="x_e2_di" bpmnElement="x_e2"><dc:Bounds x="1854" y="522" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1810" y="562" width="126" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="x_aut_di" bpmnElement="x_aut"><dc:Bounds x="1282" y="700" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="x_t_di" bpmnElement="x_t"><dc:Bounds x="1504" y="522" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1460" y="562" width="126" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="x_x4_di" bpmnElement="x_x4" isMarkerVisible="true"><dc:Bounds x="1672" y="515" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1628" y="569" width="140" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="x_trava_di" bpmnElement="x_trava"><dc:Bounds x="1808" y="700" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="x_rev_di" bpmnElement="x_rev"><dc:Bounds x="1982" y="500" width="130" height="80" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="x_x3_di" bpmnElement="x_x3" isMarkerVisible="true"><dc:Bounds x="2198" y="515" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2152" y="569" width="140" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="x_e2_di" bpmnElement="x_e2"><dc:Bounds x="2380" y="522" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2334" y="562" width="126" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
     <bpmndi:BPMNEdge id="fl_P3_excecao_0_di" bpmnElement="fl_P3_excecao_0"><di:waypoint x="316" y="140" /><di:waypoint x="408" y="140" /></bpmndi:BPMNEdge>
     <bpmndi:BPMNEdge id="fl_P3_excecao_1_di" bpmnElement="fl_P3_excecao_1"><di:waypoint x="538" y="140" /><di:waypoint x="622" y="140" /></bpmndi:BPMNEdge>
     <bpmndi:BPMNEdge id="fl_P3_excecao_2_di" bpmnElement="fl_P3_excecao_2"><di:waypoint x="648" y="165" /><di:waypoint x="648" y="202" /><di:waypoint x="472" y="202" /><di:waypoint x="472" y="180" /><bpmndi:BPMNLabel><dc:Bounds x="478" y="191" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
@@ -104,10 +131,15 @@
     <bpmndi:BPMNEdge id="fl_P3_excecao_5_di" bpmnElement="fl_P3_excecao_5"><di:waypoint x="998" y="315" /><di:waypoint x="998" y="140" /><di:waypoint x="1108" y="140" /><bpmndi:BPMNLabel><dc:Bounds x="998" y="110" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
     <bpmndi:BPMNEdge id="fl_P3_excecao_6_di" bpmnElement="fl_P3_excecao_6"><di:waypoint x="1238" y="140" /><di:waypoint x="1330" y="140" /></bpmndi:BPMNEdge>
     <bpmndi:BPMNEdge id="fl_P3_excecao_7_di" bpmnElement="fl_P3_excecao_7"><di:waypoint x="998" y="365" /><di:waypoint x="998" y="540" /><di:waypoint x="1108" y="540" /><bpmndi:BPMNLabel><dc:Bounds x="998" y="510" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="fl_P3_excecao_8_di" bpmnElement="fl_P3_excecao_8"><di:waypoint x="1238" y="540" /><di:waypoint x="1330" y="540" /></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="fl_P3_excecao_9_di" bpmnElement="fl_P3_excecao_9"><di:waypoint x="1366" y="540" /><di:waypoint x="1458" y="540" /></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="fl_P3_excecao_10_di" bpmnElement="fl_P3_excecao_10"><di:waypoint x="1588" y="540" /><di:waypoint x="1672" y="540" /></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="fl_P3_excecao_11_di" bpmnElement="fl_P3_excecao_11"><di:waypoint x="1698" y="565" /><di:waypoint x="1698" y="587" /><di:waypoint x="472" y="587" /><di:waypoint x="472" y="180" /><bpmndi:BPMNLabel><dc:Bounds x="478" y="384" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="fl_P3_excecao_12_di" bpmnElement="fl_P3_excecao_12"><di:waypoint x="1722" y="540" /><di:waypoint x="1854" y="540" /><bpmndi:BPMNLabel><dc:Bounds x="1726" y="510" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P3_excecao_8_di" bpmnElement="fl_P3_excecao_8"><di:waypoint x="1238" y="540" /><di:waypoint x="1260" y="540" /><di:waypoint x="1260" y="740" /><di:waypoint x="1282" y="740" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P3_excecao_9_di" bpmnElement="fl_P3_excecao_9"><di:waypoint x="1412" y="740" /><di:waypoint x="1458" y="740" /><di:waypoint x="1458" y="540" /><di:waypoint x="1504" y="540" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P3_excecao_10_di" bpmnElement="fl_P3_excecao_10"><di:waypoint x="1540" y="540" /><di:waypoint x="1672" y="540" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P3_excecao_11_di" bpmnElement="fl_P3_excecao_11"><di:waypoint x="1722" y="540" /><di:waypoint x="1982" y="540" /><bpmndi:BPMNLabel><dc:Bounds x="1854" y="510" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P3_excecao_12_di" bpmnElement="fl_P3_excecao_12"><di:waypoint x="1698" y="565" /><di:waypoint x="1698" y="740" /><di:waypoint x="1808" y="740" /><bpmndi:BPMNLabel><dc:Bounds x="1698" y="710" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P3_excecao_13_di" bpmnElement="fl_P3_excecao_13"><di:waypoint x="1938" y="740" /><di:waypoint x="1960" y="740" /><di:waypoint x="1960" y="540" /><di:waypoint x="1982" y="540" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P3_excecao_14_di" bpmnElement="fl_P3_excecao_14"><di:waypoint x="2112" y="540" /><di:waypoint x="2198" y="540" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P3_excecao_15_di" bpmnElement="fl_P3_excecao_15"><di:waypoint x="2222" y="565" /><di:waypoint x="2222" y="627" /><di:waypoint x="472" y="627" /><di:waypoint x="472" y="180" /><bpmndi:BPMNLabel><dc:Bounds x="478" y="404" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="fl_P3_excecao_16_di" bpmnElement="fl_P3_excecao_16"><di:waypoint x="2248" y="540" /><di:waypoint x="2380" y="540" /><bpmndi:BPMNLabel><dc:Bounds x="2252" y="510" width="122" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNShape id="ann_P3_excecao_0_di" bpmnElement="ann_P3_excecao_0"><dc:Bounds x="210" y="855" width="400" height="60" /></bpmndi:BPMNShape>
   </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
 </bpmn:definitions>

@@ -37,7 +37,7 @@ CODIGOS = {EXIT_CONFORME, EXIT_VIOLACAO_CRITICA, EXIT_VIOLACAO_ALTA, EXIT_INDETE
 
 
 def test_existem_os_processos_e_as_decisoes():
-    assert len(BPMN) >= 7 and len(DMN) >= 3, "docs/processos perdeu modelos"
+    assert len(BPMN) >= 7 and len(DMN) >= 4, "docs/processos perdeu modelos"
 
 
 @pytest.mark.parametrize("arq", BPMN, ids=lambda p: p.name)
@@ -146,3 +146,84 @@ def test_readme_lista_todos_os_modelos():
     texto = (DIR / "README.md").read_text(encoding="utf-8")
     faltam = [p.name for p in BPMN + DMN if p.name not in texto]
     assert not faltam, f"README de docs/processos nao cita: {faltam}"
+
+
+# ---------------------------------------------------------------- DMN-4 x principio fail-closed
+# A PSE nao tem valvula de excecao (pse/cli.py); a regra viva esta no consumidor
+# (harness-authority::classificar, project::audit_governance). Aqui a trava e contra o PRINCIPIO:
+# so "sim, sim, sim" passa, e emissor indevido sempre acusa.
+def _esperado_dmn4(c):
+    if not c["emissor_independente"]:
+        return "trava e acusa"
+    if not (c["excecao_no_prazo"] and c["autorizacao_valida"]):
+        return "trava"
+    return "passa"
+
+
+def _divergencias_dmn4(regras, nomes):
+    erros = []
+    for valores in itertools.product((False, True), repeat=3):
+        c = dict(zip(("excecao_no_prazo", "autorizacao_valida", "emissor_independente"), valores))
+        for ins, outs in regras:
+            if all(_casa(t, c[n]) for t, n in zip(ins, nomes)):
+                obtido = outs[0].strip('"')
+                break
+        else:
+            obtido = None
+        if obtido != _esperado_dmn4(c):
+            erros.append((c, obtido, _esperado_dmn4(c)))
+    return erros
+
+
+def test_dmn4_pode_passar_segue_o_principio_em_todas_as_combinacoes():
+    nomes, regras = _regras(DIR / "DMN4_pode_passar.dmn")
+    assert nomes == ["excecao_no_prazo", "autorizacao_valida", "emissor_independente"]
+    assert _divergencias_dmn4(regras, nomes) == []
+
+
+def test_dmn4_mutacao_e_detectada():
+    """Liberar com autorizacao vencida tem de reprovar: some a regra 'autorizacao vencida -> trava' e a
+    regra 'passa' deixa de exigir autorizacao valida."""
+    nomes, regras = _regras(DIR / "DMN4_pode_passar.dmn")
+    mutadas = [(ins, outs) for ins, outs in regras if ins != ["-", "false", "-"]]
+    mutadas = [(["true", "-", "true"] if outs[0] == '"passa"' else ins, outs) for ins, outs in mutadas]
+    assert len(mutadas) == len(regras) - 1
+    erros = _divergencias_dmn4(mutadas, nomes)
+    assert any(obtido == "passa" for _, obtido, _ in erros), "a trava da DMN-4 nao morde"
+
+
+# ---------------------------------------------------------------- P3: vencida sem decisao, trava
+def _p3():
+    raiz = ET.parse(DIR / "P3_excecao.bpmn").getroot()
+    proc = raiz.find(f"{B}process")
+    nos = {e.get("id"): e for t in NOS for e in proc.iter(f"{B}{t}")}
+    succ = {}
+    for f in proc.iter(f"{B}sequenceFlow"):
+        succ.setdefault(f.get("sourceRef"), []).append((f.get("targetRef"), f.get("name") or ""))
+    raias = {r.get("name"): {x.text for x in r.findall(f"{B}flowNodeRef")} for r in proc.iter(f"{B}lane")}
+    return nos, succ, raias
+
+
+def test_p3_do_vencimento_nao_ha_fim_sem_redecisao():
+    """Do evento de vencimento nenhum caminho chega a um fim sem passar pela redecisao escrita."""
+    nos, succ, _ = _p3()
+    timer = next(i for i, e in nos.items() if e.find(f"{B}timerEventDefinition") is not None)
+    redecidir = next(i for i, e in nos.items() if "redecidir" in (e.get("name") or "").lower())
+    vistos, fila = set(), [timer]
+    while fila:
+        n = fila.pop()
+        if n in vistos or n == redecidir:
+            continue
+        vistos.add(n)
+        assert nos[n].tag != f"{B}endEvent", f"do vencimento chega-se a {n} sem redecidir"
+        fila += [t for t, _ in succ.get(n, [])]
+    trava = [t for t, nome in succ[next(t for t, _ in succ[timer])] if nome == "não"]
+    assert trava and "trava" in nos[trava[0]].get("name"), "sem decisao no vencimento, o P3 tem de travar"
+
+
+def test_p3_autorizacao_so_na_raia_da_autoridade():
+    """Quem pediu a excecao nao emite a autorizacao (segregacao de funcoes)."""
+    nos, _, raias = _p3()
+    emite = {i for i, e in nos.items() if "autoriza" in (e.get("name") or "").lower() and e.tag == f"{B}serviceTask"}
+    autoridade = next(v for k, v in raias.items() if "Autoridade independente" in k)
+    assert emite and emite <= autoridade, (emite, autoridade)

@@ -16,12 +16,13 @@ P1.1 foi derivado de `pse/cli.py` e `pse/engine/runner.py`; DMN-1 do README/COMO
 | `P1_ciclo_evidencia.bpmn` | Ciclo a cada PR/merge/agendamento: esteira orquestra, PSE é tarefa automática, autoprova em paralelo, gate DMN-1 | Slide da Parte 4 |
 | `P1_1_executar_pse.bpmn` | Por dentro do comando: validação (exit 30), Trabalho A fora do piloto, checks, laudo, sanitização, veredito | Texto (anexo) |
 | `P2_triagem.bpmn` | 5 estados (DMN-2), prazo de 5 dias úteis com escalonamento, registro para process mining | Slide da Parte 3 |
-| `P3_excecao.bpmn` | Exceção com aprovação independente e vencimento | Texto |
+| `P3_excecao.bpmn` | Exceção com aprovação independente e vencimento; **vencida sem decisão, a esteira trava sozinha** e só a autoridade independente reemite a autorização | Slide da Parte 4 + texto |
 | `P4_calibrar_publicar_regua.bpmn` | Falso positivo → buraco honesto ou check novo → release → **manifesto no common-controls** → pin do consumidor | Texto (roadmap) |
 | `P5_traducao_controles_grc.bpmn` | Bundle → controles comuns → perfis → OSCAL → CISO Assistant (dry-run) | Texto (roadmap) |
 | `DMN1_veredito.dmn` | Exit code e gate (30 > 10 > 20 > 11 > 0) | Texto |
 | `DMN2_triagem.dmn` | Estado de triagem (reconcilia 3 classes da suíte × 5 estados) | Texto |
 | `DMN3_avaliacao_controle.dmn` | Estado de um controle comum (satisfied … blocked) | Texto |
+| `DMN4_pode_passar.dmn` | Pode passar? Exceção no prazo × autorização válida × emissor independente (qualquer "não" trava) | Slide da Parte 4 |
 | `event-log.schema.json` | Log de eventos para process mining (caso = achado) | Monitoramento e Avaliação |
 | `*.svg` | Renderizações feitas pelo próprio bpmn-js (abrem no GitHub) | Slides |
 
@@ -59,6 +60,22 @@ Gerar o log: `pse eventlog --input laudo.json [--input outro-laudo.json …] [--
 prazo de exceção) — **sem nome de pessoa nem texto livre**, e nada do conteúdo do achado (arquivo, linha, trecho) entra no log.
 Com ele mede-se o processo **real × desenhado**: tempo até a triagem, retrabalho, achados que voltam.
 
+## Caso real por trás do P3 e da DMN-4 (03/11 a 02/12/2026)
+
+Uma exceção aceita com prazo até 03/11/2026 (revisão por segunda pessoa, impossível com um único responsável)
+venceu sem decisão. Em 04/11 a autoridade independente passou a reprovar; em 07/11 a última autorização
+expirou e a esteira do consumidor ficou travada — nada foi liberado por esquecimento. Em 02/12 a exceção foi
+redecidida por escrito (motivo, fato novo, nova data; nada apagado) e a autoridade reemitiu a autorização.
+
+**Onde isso está implementado (fora desta suíte):** a PSE Suite não tem válvula de exceção (`pse/cli.py`:
+fail-closed sem flag que rebaixe o gate). O vencimento e a autorização independente vivem no consumidor:
+`danzeroum/harness-authority` — `authority/verify_refs.py::classificar` (passado o `ate`, a observação vira
+lacuna) — e `danzeroum/project` — `ci/audit_governance.py` (autorização expirada e emissor não autorizado,
+ambos críticos). Registro: danzeroum/harness-authority#5 e danzeroum/project#104/#105.
+
+A DMN-4 é travada contra o **princípio** (só "sim, sim, sim" passa; emissor indevido sempre acusa), não
+contra código desta suíte — dizer o contrário seria o diagrama mentindo sobre onde a regra mora.
+
 ## Achados da validação pós-merge (02/12) refletidos nos modelos
 
 1. **Filtro de conteúdo sensível do common-controls recusa o título do próprio S-06** ("API key / token de parceiro
@@ -80,7 +97,8 @@ node render.cjs ..                                 # abre cada arquivo no bpmn-j
 ```
 
 `tests/test_processos.py` trava a coerência com o código: todo elemento desenhado e com entradas/saídas, e a
-DMN-1 avaliada em todas as combinações contra `pse.evidence.veredito` (com mutação que prova que o teste morde).
+DMN-1 avaliada em todas as combinações contra `pse.evidence.veredito` (com mutação que prova que o teste morde),
+e a DMN-4 avaliada nas 8 combinações contra o princípio fail-closed (também com mutação).
 
 Recomendações aplicadas: Modelagem BPMN, DMN, Process Mining e Orquestração BPMS —
 *Sistemas Orientados a Processos*, Erica Siqueira.

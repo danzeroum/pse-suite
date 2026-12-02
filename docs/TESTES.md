@@ -12,7 +12,7 @@ produto; a segunda e a garantia de que o produto nao mente.
 | Camada | O que e | Quantidade | Onde vive | Contra quem roda |
 |---|---|---|---|---|
 | **A — Checks** | O que a PSE audita num alvo | **58** checks | `pse/checks/**` | O sistema auditado |
-| **B — Testes** | O que prova que os checks funcionam | **713** funcoes / **796+** casos | `tests/**` | A propria PSE |
+| **B — Testes** | O que prova que os checks funcionam | **717** funcoes / **800+** casos | `tests/**` | A propria PSE |
 
 ---
 
@@ -155,9 +155,9 @@ Emitem `CRITICO`: `E-04`, `E-11`, `P-01`, `P-07`, `P-08`, `P-11`, `P-13`, `P-14`
 
 ---
 
-# Camada B — os 713 testes da suite
+# Camada B — os 717 testes da suite
 
-37 arquivos com teste (10976 linhas), mais 2 auxiliares (`conftest.py`, `helpers_alvo.py`). Divididos por **familia de garantia**, nao por ordem alfabetica.
+37 arquivos com teste (11057 linhas), mais 2 auxiliares (`conftest.py`, `helpers_alvo.py`). Divididos por **familia de garantia**, nao por ordem alfabetica.
 
 ## B.1 As familias
 
@@ -168,7 +168,7 @@ Emitem `CRITICO`: `E-04`, `E-11`, `P-01`, `P-07`, `P-08`, `P-11`, `P-13`, `P-14`
 | Contrato e autorizacao | 6 | 101 | 129 |
 | Cobertura honesta | 3 | 54 | 59 |
 | A regua e o catalogo (D-13) | 4 | 68 | 75 |
-| Provas negativas — o gate tem de morder | 7 | 97 | 97 |
+| Provas negativas — o gate tem de morder | 7 | 101 | 101 |
 | O conserto medido contra alvos reais | 3 | 32 | 38 |
 | Integracao de ponta a ponta | 2 | 37 | 41 |
 
@@ -232,7 +232,7 @@ Lista curada mora em `pse/data/`, nunca no `.py` do check e nunca copiada ao con
 | `test_regua.py` | 35 | 35 | `parametrize` | D-13 — a regua curada e vigiada. |
 | `test_versao.py` | 4 | 5 | `parametrize` | Gap 5 — a versao tem UMA fonte, e ninguem a restata em silencio. |
 
-## B.7 Provas negativas — o gate tem de morder — 97 funcoes
+## B.7 Provas negativas — o gate tem de morder — 101 funcoes
 
 Check que nunca foi visto reprovando nada e hipotese, nao trava.
 
@@ -242,7 +242,7 @@ Check que nunca foi visto reprovando nada e hipotese, nao trava.
 | `test_mordida.py` | 9 | 9 | `mordida`, `pse_ethics` | Os repo-provas do Relatorio de Validacao, virados testes permanentes. |
 | `test_mutacao.py` | 5 | 5 | `mordida`, `parametrize` | Gap 4 — prova de mutacao: todo check bloqueante tem inverso canonico. |
 | `test_orfao.py` | 4 | 4 | `mordida` | A trava de check-órfão — todo check catalogado é exercitado por um teste. |
-| `test_processos.py` | 6 | 6 | `parametrize` | Processos de referencia (docs/processos): BPMN e DMN nao podem mentir sobre o codigo. |
+| `test_processos.py` | 10 | 10 | `parametrize` | Processos de referencia (docs/processos): BPMN e DMN nao podem mentir sobre o codigo. |
 | `test_ratificacao.py` | 35 | 35 | `mordida`, `pse_privacy`, `pse_security` | As quinze ratificações, seladas pelo COMPORTAMENTO e não pela prosa. |
 | `test_reprodutibilidade.py` | 4 | 4 | `mordida`, `skipif` | A fixture tem de existir no REPOSITORIO, não só no disco de quem a escreveu. |
 
@@ -330,6 +330,6 @@ cobra dos alvos.
 > Tudo acima desta marca e comparado byte a byte pela trava de CI.
 > O que vier abaixo dela e volatil de proposito e nao reprova merge.
 
-- pacote: `pse-suite 0.24.0`
+- pacote: `pse-suite 0.22.0`
 - regenerar: `python -m pse.testes > docs/TESTES.md`
 - regenerar indice: `python -m pse.testes --indice > docs/INDICE-DE-TESTES.md`
