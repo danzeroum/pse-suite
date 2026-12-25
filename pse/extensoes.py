@@ -1,0 +1,95 @@
+"""Extensoes contract-aware: orquestra BTV-01..03 e TRI-01..03.
+
+Opt-in por presenca de arquivo: sem btv.manifest.json e sem triagem.yaml o
+laudo sai byte a byte como antes (retrocompatibilidade). Os codigos novos
+nao entram em `findings` (o schema finding-1.0 so admite P/S/E-NN e o
+catalogo de checks e travado); vao para relatorios.extensoes_v040 e entram
+no veredito/exit code por severidade (critical -> 10, high -> 11).
+"""
+
+from pathlib import Path
+
+from pse import btv_manifest, triage_expiry
+from pse.ext_base import BLOQUEANTES, DataInvalida, hoje_utc, parse_data
+from pse.model import EntradaInvalida
+
+CHAVE_RELATORIO = "extensoes_v040"
+WARN_DAYS_PADRAO = 14
+
+
+def resolver_as_of(texto):
+    if not texto:
+        return hoje_utc()
+    try:
+        return parse_data(texto.strip())
+    except DataInvalida:
+        raise EntradaInvalida("--as-of invalido: use YYYY-MM-DD ou RFC3339 UTC") from None
+
+
+def resolver_warn_days(texto):
+    if texto is None:
+        return WARN_DAYS_PADRAO
+    limpo = texto.strip()
+    if not (limpo.isascii() and limpo.isdigit()):
+        raise EntradaInvalida("--warn-days deve ser um inteiro >= 0")
+    return int(limpo)
+
+
+def executar(repo, as_of, warn_days):
+    """Relatorio das extensoes, ou None quando nenhum arquivo ativa o modulo."""
+    repo = Path(repo)
+    achados = []
+    dados = None
+    ativo = False
+    if (repo / btv_manifest.ARQUIVO).is_file():
+        ativo = True
+        achados, dados = btv_manifest.analisar(repo)
+    rel_tri = btv_manifest.caminho_declarado(dados, "triage_file") or triage_expiry.ARQUIVO_PADRAO
+    revogados = []
+    arq = repo / rel_tri
+    if arq.is_file():
+        ativo = True
+        texto = arq.read_text(encoding="utf-8", errors="replace")
+        extras, revogados = triage_expiry.avaliar(texto, rel_tri, as_of, warn_days)
+        achados = achados + extras
+    if not ativo:
+        return None
+    ordenados = sorted(achados, key=lambda a: (a.path, a.line, a.code, a.symbol))
+    por_codigo = {}
+    for achado in ordenados:
+        por_codigo[achado.code] = por_codigo.get(achado.code, 0) + 1
+    return {
+        "as_of": as_of.isoformat(),
+        "warn_days": warn_days,
+        "achados": [a.to_dict() for a in ordenados],
+        "por_codigo": por_codigo,
+        "triagem_revogados": revogados,
+    }
+
+
+def bloqueantes(relatorio):
+    """Contagem por severidade do nucleo (CRITICO/ALTO) dos achados da extensao."""
+    contagem = {}
+    for achado in relatorio["achados"]:
+        nivel = BLOQUEANTES.get(achado["severity"])
+        if nivel:
+            contagem[nivel] = contagem.get(nivel, 0) + 1
+    return contagem
+
+
+def aplicar(laudo, alvo, as_of_txt, warn_txt):
+    """Valida as flags e, se ativo, anexa o relatorio e recalcula o veredito."""
+    as_of = resolver_as_of(as_of_txt)
+    warn_days = resolver_warn_days(warn_txt)
+    relatorio = executar(alvo, as_of, warn_days)
+    if relatorio is None:
+        return
+    from pse.evidence import veredito
+
+    laudo["relatorios"][CHAVE_RELATORIO] = relatorio
+    por_sev = dict(laudo["resumo"]["por_severidade"])
+    for nivel, qtd in bloqueantes(relatorio).items():
+        por_sev[nivel] = por_sev.get(nivel, 0) + qtd
+    estado, codigo = veredito(por_sev, laudo["checks_indeterminados"])
+    laudo["veredito"] = estado.value
+    laudo["exit_code"] = codigo

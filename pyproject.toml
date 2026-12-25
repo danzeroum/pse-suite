@@ -50,3 +50,19 @@ markers = [
   "pse_navegador: exige Playwright e binario de navegador instalados",
   "pse_aceite: teste de aceite contra alvo REAL (pula se o alvo nao existe)",
 ]
+
+# Ruff aplica-se ao codigo contract-aware (v0.4.0). O legado nao e reformatado
+# de proposito: tocar 176 arquivos esconderia o diff real e quebraria a trava de docs.
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+include = [
+  "pse/ext_base.py",
+  "pse/triage_expiry.py",
+  "pse/btv_manifest.py",
+  "pse/extensoes.py",
+  "tests/test_ext_manifesto_triagem.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]

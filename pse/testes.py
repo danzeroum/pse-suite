@@ -785,6 +785,11 @@ FAMILIAS = (
      "fixture pegaria, e que nenhum deles teria aparecido sem alvo de verdade.",
      ["test_conserto_severidade.py", "test_conserto_alcance.py",
       "test_conserto_dominio.py"]),
+    ("contract_aware", "Extensoes contract-aware (BTV, TRI, BYP)",
+     "Manifesto do host, vencimento de triagem, ponte de catalogo e "
+     "detectores de bypass: opt-in por arquivo, sem eco de literais, "
+     "CLI sem abreviacao.",
+     ["test_ext_manifesto_triagem.py"]),
     ("integracao", "Integracao de ponta a ponta",
      "A regua contra um sistema de verdade, e os riscos que so aparecem "
      "quando as pecas correm juntas.",

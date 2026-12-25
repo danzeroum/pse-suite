@@ -166,7 +166,7 @@ def build(laudos: list[dict], triagem: list | None = None, commit_override: str 
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="pse eventlog", description="laudos (+ registro de triagem) -> log de eventos JSON Lines")
+    ap = argparse.ArgumentParser(allow_abbrev=False, prog="pse eventlog", description="laudos (+ registro de triagem) -> log de eventos JSON Lines")
     ap.add_argument("--input", action="append", required=True, help="laudo JSON (repetível; um por commit)")
     ap.add_argument("--triagem", help="registro de triagem JSON Lines (opcional)")
     ap.add_argument("--commit", help="commit do alvo, se o laudo não o traz")
