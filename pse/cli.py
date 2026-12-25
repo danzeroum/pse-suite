@@ -193,6 +193,8 @@ def main(argv=None) -> int:
                     help='data de referencia (YYYY-MM-DD ou RFC3339 UTC) dos vencimentos; padrao: hoje UTC')
     ap.add_argument('--warn-days', dest='warn_days', default=None,
                     help='janela de aviso antes do vencimento, inteiro >= 0 (padrao: 14)')
+    ap.add_argument('--data-catalog', dest='data_catalog', default=None,
+                    help='btv.data.catalog.v1 (JSON); padrao: btv.manifest.json ou docs/btv/data-catalog.json')
     args = ap.parse_args(argv)
 
     if args.self_test:
@@ -239,7 +241,7 @@ def main(argv=None) -> int:
             att = (autorizacao.alvo_de(config).get("authorization") or {})
             resultados["autorizacao"] = autorizacao.resumo_publicavel(att) if att else None
         laudo = montar_laudo(alvo, resultados, efetivos, args.config)
-        extensoes.aplicar(laudo, alvo, args.as_of, args.warn_days)
+        extensoes.aplicar(laudo, alvo, args.as_of, args.warn_days, args.data_catalog)
         validar_laudo(laudo)
     except EntradaInvalida as e:
         return _erro(str(e))

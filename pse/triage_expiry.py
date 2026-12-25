@@ -105,3 +105,33 @@ def avaliar(texto, rel, as_of, warn_days):
                 AchadoExt(rel, linha, "TRI-03", "warning", "review_date_within_warn_window")
             )
     return achados, revogados
+
+
+def estado_aceites(texto, as_of):
+    # ref de check -> 'vigente' | 'vencido' (vencido domina), so aceites com data valida
+    estado = {}
+    for _linha, campos in _itens(texto, ARQUIVO_PADRAO):
+        status = ""
+        for chave in CHAVES_STATUS:
+            if chave in campos:
+                status = _norm(campos[chave])
+                break
+        ref = ""
+        for chave in CHAVES_REF:
+            valor = campos.get(chave, "").strip()
+            if _RX_REF.fullmatch(valor):
+                ref = valor
+                break
+        if status not in STATUS_ACEITE or not ref:
+            continue
+        for chave in CHAVES_DATA:
+            if campos.get(chave, "").strip():
+                try:
+                    vence = parse_data(campos[chave].strip())
+                except DataInvalida:
+                    break
+                atual = "vencido" if vence < as_of else "vigente"
+                if estado.get(ref) != "vencido":
+                    estado[ref] = atual
+                break
+    return estado

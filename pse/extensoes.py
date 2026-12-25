@@ -9,7 +9,7 @@ no veredito/exit code por severidade (critical -> 10, high -> 11).
 
 from pathlib import Path
 
-from pse import btv_manifest, triage_expiry
+from pse import btv_manifest, data_catalog_bridge, triage_expiry
 from pse.ext_base import BLOQUEANTES, DataInvalida, hoje_utc, parse_data
 from pse.model import EntradaInvalida
 
@@ -35,7 +35,7 @@ def resolver_warn_days(texto):
     return int(limpo)
 
 
-def executar(repo, as_of, warn_days):
+def executar(repo, as_of, warn_days, data_catalog=None):
     """Relatorio das extensoes, ou None quando nenhum arquivo ativa o modulo."""
     repo = Path(repo)
     achados = []
@@ -46,12 +46,24 @@ def executar(repo, as_of, warn_days):
         achados, dados = btv_manifest.analisar(repo)
     rel_tri = btv_manifest.caminho_declarado(dados, "triage_file") or triage_expiry.ARQUIVO_PADRAO
     revogados = []
+    aceites = {}
     arq = repo / rel_tri
     if arq.is_file():
         ativo = True
         texto = arq.read_text(encoding="utf-8", errors="replace")
         extras, revogados = triage_expiry.avaliar(texto, rel_tri, as_of, warn_days)
+        aceites = triage_expiry.estado_aceites(texto, as_of)
         achados = achados + extras
+    caminho_catalogo = _localizar_catalogo(repo, data_catalog, dados)
+    if caminho_catalogo is not None:
+        ativo = True
+        try:
+            rel_cat = caminho_catalogo.resolve().relative_to(repo.resolve()).as_posix()
+        except ValueError:
+            rel_cat = caminho_catalogo.name
+        achados = achados + data_catalog_bridge.analisar(
+            repo, caminho_catalogo, rel_cat, as_of, aceites
+        )
     if not ativo:
         return None
     ordenados = sorted(achados, key=lambda a: (a.path, a.line, a.code, a.symbol))
@@ -67,6 +79,21 @@ def executar(repo, as_of, warn_days):
     }
 
 
+def _localizar_catalogo(repo, flag, dados_manifesto):
+    if flag:
+        caminho = Path(flag)
+        if not caminho.is_absolute():
+            caminho = repo / caminho
+        if not caminho.is_file():
+            raise EntradaInvalida("--data-catalog nao aponta para um arquivo existente")
+        return caminho
+    declarado = btv_manifest.caminho_declarado(dados_manifesto, "data_catalog")
+    if declarado and (repo / declarado).is_file():
+        return repo / declarado
+    padrao = repo / data_catalog_bridge.PADRAO
+    return padrao if padrao.is_file() else None
+
+
 def bloqueantes(relatorio):
     """Contagem por severidade do nucleo (CRITICO/ALTO) dos achados da extensao."""
     contagem = {}
@@ -77,11 +104,11 @@ def bloqueantes(relatorio):
     return contagem
 
 
-def aplicar(laudo, alvo, as_of_txt, warn_txt):
+def aplicar(laudo, alvo, as_of_txt, warn_txt, data_catalog=None):
     """Valida as flags e, se ativo, anexa o relatorio e recalcula o veredito."""
     as_of = resolver_as_of(as_of_txt)
     warn_days = resolver_warn_days(warn_txt)
-    relatorio = executar(alvo, as_of, warn_days)
+    relatorio = executar(alvo, as_of, warn_days, data_catalog)
     if relatorio is None:
         return
     from pse.evidence import veredito

@@ -12,7 +12,7 @@ produto; a segunda e a garantia de que o produto nao mente.
 | Camada | O que e | Quantidade | Onde vive | Contra quem roda |
 |---|---|---|---|---|
 | **A — Checks** | O que a PSE audita num alvo | **58** checks | `pse/checks/**` | O sistema auditado |
-| **B — Testes** | O que prova que os checks funcionam | **765** funcoes / **891+** casos | `tests/**` | A propria PSE |
+| **B — Testes** | O que prova que os checks funcionam | **811** funcoes / **939+** casos | `tests/**` | A propria PSE |
 
 ---
 
@@ -155,9 +155,9 @@ Emitem `CRITICO`: `E-04`, `E-11`, `P-01`, `P-07`, `P-08`, `P-11`, `P-13`, `P-14`
 
 ---
 
-# Camada B — os 765 testes da suite
+# Camada B — os 811 testes da suite
 
-38 arquivos com teste (11638 linhas), mais 2 auxiliares (`conftest.py`, `helpers_alvo.py`). Divididos por **familia de garantia**, nao por ordem alfabetica.
+39 arquivos com teste (12153 linhas), mais 2 auxiliares (`conftest.py`, `helpers_alvo.py`). Divididos por **familia de garantia**, nao por ordem alfabetica.
 
 ## B.1 As familias
 
@@ -170,7 +170,7 @@ Emitem `CRITICO`: `E-04`, `E-11`, `P-01`, `P-07`, `P-08`, `P-11`, `P-13`, `P-14`
 | A regua e o catalogo (D-13) | 4 | 68 | 75 |
 | Provas negativas — o gate tem de morder | 7 | 101 | 101 |
 | O conserto medido contra alvos reais | 3 | 32 | 38 |
-| Extensoes contract-aware (BTV, TRI, BYP) | 1 | 48 | 91 |
+| Extensoes contract-aware (BTV, TRI, BYP) | 2 | 94 | 139 |
 | Integracao de ponta a ponta | 2 | 37 | 41 |
 
 ## B.2 Um arquivo por pacote de checks — 223 funcoes
@@ -257,12 +257,13 @@ Os tres refinos que a rodada de reconhecimento contra 6 repositorios de fintech 
 | `test_conserto_dominio.py` | 10 | 16 | `mordida`, `parametrize`, `pse_privacy` | S-02 do conserto — a régua deixa de dizer duas coisas opostas. |
 | `test_conserto_severidade.py` | 11 | 11 | `mordida`, `pse_security` | S-01 do conserto — credencial em caminho de teste rebaixa, e não some. |
 
-## B.9 Extensoes contract-aware (BTV, TRI, BYP) — 48 funcoes
+## B.9 Extensoes contract-aware (BTV, TRI, BYP) — 94 funcoes
 
 Manifesto do host, vencimento de triagem, ponte de catalogo e detectores de bypass: opt-in por arquivo, sem eco de literais, CLI sem abreviacao.
 
 | Arquivo | Fn | Casos | Marcadores | O que garante |
 |---|---|---|---|---|
+| `test_ext_data_catalog.py` | 46 | 48 | `parametrize` | v0.4.0 PR2: ponte btv.data.catalog.v1 (P-04, P-05, S-22, S-04) e BTV-04. |
 | `test_ext_manifesto_triagem.py` | 48 | 91 | `parametrize` | v0.4.0 PR1: BTV-01..03, TRI-01..03, --as-of, --warn-days e allow_abbrev=False. |
 
 ## B.10 Integracao de ponta a ponta — 37 funcoes

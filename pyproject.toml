@@ -61,6 +61,8 @@ include = [
   "pse/triage_expiry.py",
   "pse/btv_manifest.py",
   "pse/extensoes.py",
+  "pse/data_catalog_bridge.py",
+  "tests/test_ext_data_catalog.py",
   "tests/test_ext_manifesto_triagem.py",
 ]
 

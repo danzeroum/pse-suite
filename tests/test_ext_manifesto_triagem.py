@@ -497,7 +497,7 @@ def test_cli_flags_invalidas_sao_entrada_invalida(tmp_path, alvo, flag, valor):
 def test_cli_manifesto_do_alvo_entra_no_relatorio(tmp_path, alvo):
     repo_btv(alvo, manifesto(adopted_pillars=[]))
     _, laudo = rodar(tmp_path)
-    assert laudo["relatorios"][extensoes.CHAVE_RELATORIO]["por_codigo"] == {"BTV-01": 1}
+    assert laudo["relatorios"][extensoes.CHAVE_RELATORIO]["por_codigo"]["BTV-01"] == 1
 
 
 # ------------------------------------------------------------ Never-Echo
