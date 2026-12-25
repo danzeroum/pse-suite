@@ -234,7 +234,7 @@ def converter(laudo: dict, limite: int = LIMITE_GITHUB) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="pse sarif",
+    ap = argparse.ArgumentParser(allow_abbrev=False, prog="pse sarif",
                                  description="laudo-pse-1.0 -> SARIF 2.1.0")
     ap.add_argument("--input", required=True, help="laudo JSON")
     ap.add_argument("--output", required=True, help="arquivo .sarif de saída")

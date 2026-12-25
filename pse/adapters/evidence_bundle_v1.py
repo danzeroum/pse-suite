@@ -358,7 +358,7 @@ def adapt(laudo: dict, context: dict) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     import argparse
-    parser = argparse.ArgumentParser(
+    parser = argparse.ArgumentParser(allow_abbrev=False, 
         prog="pse evidence-bundle",
         description="Adapter: laudo-pse-1.0 → evidence-bundle/v1 draft")
     parser.add_argument("--input-laudo", required=True,

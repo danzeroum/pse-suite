@@ -23,6 +23,7 @@ from pathlib import Path
 import yaml
 
 from pse import catalogo, fingerprint, limites
+from pse import extensoes
 from pse.engine.runner import executar
 from pse.evidence import montar_laudo, versao_suite
 from pse.model import (EXIT_ENTRADA_INVALIDA, EXIT_VIOLACAO_CRITICA,
@@ -171,7 +172,7 @@ def main(argv=None) -> int:
         if destino is None:
             return _erro(f"subcomando desconhecido: {argv[0]!r}")
         return destino(argv[1:])
-    ap = argparse.ArgumentParser(prog="pse")
+    ap = argparse.ArgumentParser(allow_abbrev=False, prog="pse")
     ap.add_argument("--path", help="repositorio consumidor")
     ap.add_argument("--packs", default=None,
                     help="compatibilidade: aceita pilar OU dominio")
@@ -188,6 +189,10 @@ def main(argv=None) -> int:
                     help="pse_inventory (B, padrao) | pse_passive | pse_active (A)")
     ap.add_argument("--manifesto", action="store_true",
                     help="emite o manifesto de release (versao, catalog_hash, autoprova)")
+    ap.add_argument('--as-of', dest='as_of', default=None,
+                    help='data de referencia (YYYY-MM-DD ou RFC3339 UTC) dos vencimentos; padrao: hoje UTC')
+    ap.add_argument('--warn-days', dest='warn_days', default=None,
+                    help='janela de aviso antes do vencimento, inteiro >= 0 (padrao: 14)')
     args = ap.parse_args(argv)
 
     if args.self_test:
@@ -234,6 +239,7 @@ def main(argv=None) -> int:
             att = (autorizacao.alvo_de(config).get("authorization") or {})
             resultados["autorizacao"] = autorizacao.resumo_publicavel(att) if att else None
         laudo = montar_laudo(alvo, resultados, efetivos, args.config)
+        extensoes.aplicar(laudo, alvo, args.as_of, args.warn_days)
         validar_laudo(laudo)
     except EntradaInvalida as e:
         return _erro(str(e))
