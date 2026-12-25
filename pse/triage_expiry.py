@@ -135,3 +135,32 @@ def estado_aceites(texto, as_of):
                     estado[ref] = atual
                 break
     return estado
+
+
+def aceites_por_item(texto, as_of):
+    # [(ref, caminho, estado)] de aceites com ref de check e data valida
+    saida = []
+    for _linha, campos in _itens(texto, ARQUIVO_PADRAO):
+        status = ""
+        for chave in CHAVES_STATUS:
+            if chave in campos:
+                status = _norm(campos[chave])
+                break
+        ref = ""
+        for chave in CHAVES_REF:
+            valor = campos.get(chave, "").strip()
+            if _RX_REF.fullmatch(valor):
+                ref = valor
+                break
+        if status not in STATUS_ACEITE or not ref:
+            continue
+        caminho = (campos.get("path") or campos.get("arquivo") or "").strip().replace(chr(92), "/")
+        for chave in CHAVES_DATA:
+            if campos.get(chave, "").strip():
+                try:
+                    vence = parse_data(campos[chave].strip())
+                except DataInvalida:
+                    break
+                saida.append((ref, caminho, "vencido" if vence < as_of else "vigente"))
+                break
+    return saida

@@ -467,6 +467,29 @@ A evidência é sanitizada com a própria régua antes de ser serializada — o 
 não republica o CPF, o e-mail ou a chave que acabou de denunciar. O localizador
 de um achado é `arquivo:linha`, nunca o literal.
 
+## Extensões contract-aware (BTV, TRI, BYP)
+
+Tudo abaixo é opt-in: sem `btv.manifest.json`, `triagem.yaml`, catálogo `btv.data.catalog.v1` ou `--scan-bypass`, o laudo é idêntico ao de antes. Os achados vão em `relatorios.extensoes_v040` (o schema `finding-1.0` só admite `P/S/E-NN`) e entram no exit code: `critical` leva a 10, `high` a 11; `medium` e `warning` não bloqueiam.
+
+| Código | Severidade | O que prova |
+|---|---|---|
+| `BTV-01` | high | `btv.manifest.json` fiel ao contrato, sem path traversal, com caminhos existentes e coerentes com os pilares adotados |
+| `BTV-02` | high | nenhum pilar ou suíte apontando para `main`, branch solta ou `.dev` |
+| `BTV-03` | medium | job de auditoria sem skip silencioso quando falta secret |
+| `BTV-04` | warning / high | `catalog.yaml` legado e `btv.data.catalog.v1` coexistindo; high em divergência de `sensitive_pii` ou `dpa_status` |
+| `TRI-01` | high | aceite de risco com data de revisão ausente, malformada ou impossível |
+| `TRI-02` | critical | aceite vencido: o silenciamento é revogado |
+| `TRI-03` | warning | aceite dentro da janela `--warn-days` |
+| `BYP-01` | critical | `USING (true)` em `CREATE/ALTER POLICY` (`.sql` e `op.execute`) |
+| `BYP-02` | high | `float`/`REAL`/`DOUBLE PRECISION` em campo financeiro ou de cota |
+| `BYP-03` | critical | `DATABASE_OPS_URL`, `ops_session` ou `get_ops_engine` em rota pública ou webhook |
+| `BYP-04` | medium | `ArgumentParser`/`add_parser` sem `allow_abbrev=False` |
+| `BYP-05` | high | log ou `print` recebendo identificador sensível |
+
+Flags: `--as-of <YYYY-MM-DD ou RFC3339 UTC>` (padrão: hoje em UTC), `--warn-days <inteiro >= 0>` (padrão: 14), `--data-catalog <caminho>` (padrão: `paths.data_catalog` do manifesto ou `docs/btv/data-catalog.json`) e `--scan-bypass` (automático quando há `btv.manifest.json`). Todo parser da CLI usa `allow_abbrev=False`.
+
+A ponte do catálogo BTV rotula seus achados com `P-04`, `P-05`, `S-22` e `S-04`; os checks de mesmo ID da régua legada seguem intactos. Supressão: `# pse-ignore: BYP-0X reason=<motivo>` na linha ou na anterior (sem `reason=` não suprime e vira achado) ou aceite datado em `triagem.yaml`. Never-Echo: o relatório carrega só `path`, `line`, `code`, `severity` e `symbol`.
+
 ## Versão
 
 Fonte única: `pyproject.toml`. O laudo lê dos metadados do pacote instalado. A
