@@ -195,6 +195,8 @@ def main(argv=None) -> int:
                     help='janela de aviso antes do vencimento, inteiro >= 0 (padrao: 14)')
     ap.add_argument('--data-catalog', dest='data_catalog', default=None,
                     help='btv.data.catalog.v1 (JSON); padrao: btv.manifest.json ou docs/btv/data-catalog.json')
+    ap.add_argument('--scan-bypass', dest='scan_bypass', action='store_true',
+                    help='roda os detectores BYP-01..05 (automatico quando ha btv.manifest.json)')
     args = ap.parse_args(argv)
 
     if args.self_test:
@@ -241,7 +243,8 @@ def main(argv=None) -> int:
             att = (autorizacao.alvo_de(config).get("authorization") or {})
             resultados["autorizacao"] = autorizacao.resumo_publicavel(att) if att else None
         laudo = montar_laudo(alvo, resultados, efetivos, args.config)
-        extensoes.aplicar(laudo, alvo, args.as_of, args.warn_days, args.data_catalog)
+        extensoes.aplicar(laudo, alvo, args.as_of, args.warn_days, args.data_catalog,
+                          args.scan_bypass)
         validar_laudo(laudo)
     except EntradaInvalida as e:
         return _erro(str(e))

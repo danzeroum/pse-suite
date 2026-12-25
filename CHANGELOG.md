@@ -1,0 +1,42 @@
+# Changelog
+
+## Extensoes contract-aware (BTV, TRI, BYP)
+
+Tudo e opt-in por presenca de arquivo ou flag. Repositorios que nao usam a BTV
+Suite recebem o mesmo laudo de antes, com o mesmo exit code.
+
+### Adicionado
+
+- `BTV-01..03` (modulo `btv_manifest`): estrutura do `btv.host.manifest.v1`,
+  path traversal, existencia fisica, consistencia entre pilares adotados e
+  caminhos de contrato (`BTV-01`); pinagem sem `main`, branch solta ou `.dev`
+  (`BTV-02`); job de auditoria com skip silencioso quando falta secret
+  (`BTV-03`). Auto-ativado quando existe `btv.manifest.json`.
+- `BTV-04`: aviso quando `catalog.yaml` legado e `btv.data.catalog.v1`
+  coexistem; `high` em divergencia de `sensitive_pii` ou de `dpa_status`.
+- `TRI-01..03` (modulo `triage_expiry`): aceite de risco em `triagem.yaml` sem
+  data de revisao ou com data impossivel (`TRI-01`); vencido, revogando o
+  silenciamento (`TRI-02`); dentro da janela de aviso (`TRI-03`).
+- Ponte `btv.data.catalog.v1` (modulo `data_catalog_bridge`), leitor JSON puro
+  sem import de pilar `btv-*`: `P-04`, `P-05`, `S-22` e `S-04`, cruzando com a
+  triagem (aceite vigente silencia, vencido reativa).
+- `BYP-01..05` (modulo `bypass_scanners`): `USING (true)` em policies,
+  float em campo financeiro, credencial operacional em rota publica, parser
+  sem `allow_abbrev=False` e log com identificador sensivel. Never-Echo:
+  so `path`, `line`, `code`, `severity` e `symbol`. Supressao auditavel por
+  `pse-ignore: BYP-0X reason=<motivo>` ou aceite datado em `triagem.yaml`.
+- Flags: `--as-of`, `--warn-days`, `--data-catalog`, `--scan-bypass`.
+- CI: `ruff check`, `ruff format --check`, matriz Python 3.11, 3.12 e 3.13,
+  scan `anti-leak` e job `smoke-install` em venv limpo.
+
+### Alterado
+
+- Todo `argparse.ArgumentParser` do pacote usa `allow_abbrev=False`: flags
+  abreviadas passam a ser recusadas (exit 2).
+
+### Compatibilidade
+
+- Os achados novos ficam em `relatorios.extensoes_v040`; `findings`, o catalogo
+  de checks, SARIF e eventlog nao mudam.
+- Os codigos `P-04`, `P-05`, `S-22` e `S-04` da ponte rotulam o que o catalogo
+  BTV prova; os checks de mesmo ID da regua legada continuam intactos.

@@ -63,6 +63,10 @@ include = [
   "pse/extensoes.py",
   "pse/data_catalog_bridge.py",
   "tests/test_ext_data_catalog.py",
+  "pse/bypass_scanners.py",
+  "tests/test_ext_bypass.py",
+  "scripts/anti_leak.py",
+  "scripts/smoke_install.py",
   "tests/test_ext_manifesto_triagem.py",
 ]
 
