@@ -47,7 +47,7 @@ nao cobre nada (D-01).
 | **S-01** | `pse/checks/security/s01_bola.py` | `test_trabalho_a.py` | id | CRITICO: token de A obtem 200 num recurso declarado do titular B | — | runtime |
 | **S-02** | `pse/checks/security/s02_rate_limit.py` | `test_trabalho_a.py` | id | ALTO: listagem responde 200 indefinidamente, sem bloqueio | — | runtime |
 | **S-03** | `pse/checks/security/s03_erro_com_pii.py` | `test_trabalho_a.py` | id | ALTO: payload de erro devolve CPF e e-mail do titular | `pii-patterns` | runtime |
-| **S-04** | `pse/checks/security/s04_manifesto_terceiros.py` | `test_backend_estrato.py`, `test_conserto_alcance.py`, `test_dinamico_fase2.py`, `test_ia_terceiros.py`, `test_trabalho_b.py` | id | ALTO: host de terceiro no codigo sem entrada no manifesto | `third-party-endpoints` | declaracao, python, qualquer_backend, web |
+| **S-04** | `pse/checks/security/s04_manifesto_terceiros.py` | `test_backend_estrato.py`, `test_conserto_alcance.py`, `test_dinamico_fase2.py`, `test_ext_data_catalog.py`, `test_ia_terceiros.py`, `test_trabalho_b.py` | id | ALTO: host de terceiro no codigo sem entrada no manifesto | `third-party-endpoints` | declaracao, python, qualquer_backend, web |
 | **S-05** | `pse/checks/security/s05_egresso.py` | `test_fase3.py` | id | ALTO: integracao no manifesto sem egress_fields declarados | `sensitive-fields` | declaracao |
 | **S-06** | `pse/checks/security/s06_chave_global.py` | `test_aceite.py`, `test_conserto_alcance.py`, `test_conserto_severidade.py`, `test_dominio.py`, `test_mordida.py`, `test_ratificacao.py`, `test_rust.py`, `test_trabalho_b.py` | id | CRITICO: credencial de parceiro hardcoded | — | python, qualquer_backend, web |
 | **S-07** | `pse/checks/security/s07_finalidade.py` | `test_api_estrato.py`, `test_fase3.py` | id | ALTO: requisicao sem X-Purpose e atendida com 200 | — | runtime |
@@ -135,6 +135,7 @@ declarada, aparece aqui; calada, reprova.
 | `test_dinamico_fase2.py` | `P-24`, `S-04`, `S-18`, `S-19`, `S-20`, `S-21` |
 | `test_dominio.py` | `E-00`, `E-01`, `E-03`, `E-09`, `P-01`, `P-02`, `P-03`, `P-04`, `P-07`, `P-08`, `P-09`, `P-13`, `P-14`, `P-18`, `P-19`, `P-20`, `S-06` |
 | `test_eventlog.py` | — |
+| `test_ext_data_catalog.py` | `S-04` |
 | `test_ext_manifesto_triagem.py` | — |
 | `test_fase3.py` | `E-06`, `E-09`, `E-10`, `P-07`, `P-09`, `P-10`, `S-05`, `S-07` |
 | `test_frontend.py` | `P-13`, `P-14`, `S-09` |
