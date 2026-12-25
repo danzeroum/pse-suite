@@ -1,6 +1,8 @@
 # Changelog
 
-## Extensoes contract-aware (BTV, TRI, BYP)
+## 0.4.0 - Extensoes contract-aware (BTV, TRI, BYP)
+
+Nota de versao: a versao do pacote foi realinhada de 0.24.0 para 0.4.0 para casar com o trem de releases do GitHub (v0.3.0 -> v0.4.0). A numeracao interna anterior, ate 0.24.0, nao foi publicada como release.
 
 Tudo e opt-in por presenca de arquivo ou flag. Repositorios que nao usam a BTV
 Suite recebem o mesmo laudo de antes, com o mesmo exit code.
