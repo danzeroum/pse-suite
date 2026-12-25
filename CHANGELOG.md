@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.1 - Correcao do BYP-01 em downgrade() Alembic e diagnostico de TRI-01
+
+### Corrigido
+
+- `BYP-01` (`bypass_scanners`): o `USING (true)` recriado de proposito dentro
+  de `def downgrade()` de migracao Alembic deixa de ser falso positivo
+  `critical`. A excecao e AST e estreita: exige modulo de migracao (par de topo
+  `upgrade`+`downgrade` com `revision`/`op`/import de `alembic`) e cobre apenas
+  o corpo literal de `downgrade()`. `upgrade()`, funcao auxiliar chamada de
+  `downgrade()`, nivel de modulo e `.sql` continuam `critical`.
+- `TRI-01` (`triage_expiry`): item cujo status menciona aceite/risco/excecao
+  mas nao usa o vocabulario canonico (`aceite_de_risco`/`risk_accepted`) deixa
+  de passar mudo; vira `review_status_unknown` (`high`), Never-Echo. Status
+  operacional (ex.: `aberto`, `corrigido`) continua ignorado e status
+  desconhecido continua nao silenciando aceite.
+
 ## 0.4.0 - Extensoes contract-aware (BTV, TRI, BYP)
 
 Nota de versao: a versao do pacote foi realinhada de 0.24.0 para 0.4.0 para casar com o trem de releases do GitHub (v0.3.0 -> v0.4.0). A numeracao interna anterior, ate 0.24.0, nao foi publicada como release.

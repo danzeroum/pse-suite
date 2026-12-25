@@ -374,6 +374,55 @@ def test_status_diferente_de_aceite_e_ignorado():
     assert achados == [] and revogados == []
 
 
+@pytest.mark.parametrize(
+    "status",
+    [
+        "aceite_formal_com_prazo",
+        "aceite-de-risco-com-prazo",
+        "risk_accepted_pendente",
+        "excecao_temporaria",
+        "dispensa_de_risco",
+        "waiver",
+    ],
+)
+def test_tri01_status_de_aceite_fora_do_vocabulario_nao_passa_mudo(status):
+    achados, revogados = tri(triagem(item(status=status, data="2030-01-01")))
+    assert codigos(achados) == [("TRI-01", "high", "review_status_unknown")]
+    assert revogados == []
+
+
+def test_tri01_aceite_fora_do_vocabulario_sem_data_tambem_e_apontado():
+    achados, _ = tri(triagem(item(status="aceite_formal_com_prazo")))
+    assert codigos(achados) == [("TRI-01", "high", "review_status_unknown")]
+
+
+def test_tri01_status_operacional_nao_vira_falso_positivo():
+    achados, revogados = tri(
+        triagem(
+            item(status="pendente"),
+            item(status="em_analise"),
+            item(status="corrigido", data="2000-01-01"),
+        )
+    )
+    assert achados == [] and revogados == []
+
+
+def test_tri01_status_fora_do_vocabulario_nao_silencia_aceite():
+    """O status nao reconhecido tambem nao liga o silenciamento (estado/aceites)."""
+    texto = triagem(item(status="aceite_formal_com_prazo", data="2030-01-01"))
+    assert triage_expiry.estado_aceites(texto, HOJE) == {}
+    assert triage_expiry.aceites_por_item(texto, HOJE) == []
+
+
+def test_tri01_status_fora_do_vocabulario_never_echo():
+    """So arquivo:linha, codigo e simbolo; o texto do status jamais ecoa."""
+    valor = "aceite_formal_SEGREDO-CLIENTE-777"
+    achados, _ = tri(triagem(item(status=valor, data="2030-01-01")))
+    bruto = json.dumps([a.to_dict() for a in achados])
+    assert "SEGREDO-CLIENTE-777" not in bruto
+    assert "aceite_formal" not in bruto
+
+
 def test_tri02_vencido_revoga_o_silenciamento():
     achados, revogados = tri(triagem(item(data="2026-12-23")))
     assert codigos(achados) == [("TRI-02", "critical", "review_date_expired")]

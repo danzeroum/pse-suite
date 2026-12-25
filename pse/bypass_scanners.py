@@ -1,6 +1,8 @@
 """BYP-01..05: detectores de bypass por AST Python e parser leve de SQL/Alembic.
 
   BYP-01 (critical) CREATE/ALTER POLICY com USING (true), em .sql e op.execute
+                    (excecao AST: so o corpo literal de downgrade() de migracao
+                    Alembic, que recria a policy antiga para rollback fiel)
   BYP-02 (high)     float/REAL/DOUBLE PRECISION em campo financeiro ou de cota
   BYP-03 (critical) credencial/sessao do banco operacional em rota publica
   BYP-04 (medium)   ArgumentParser/add_parser sem allow_abbrev=False
@@ -185,12 +187,79 @@ def _texto_sql(no):
     return ""
 
 
+def _tem_variavel_modulo(arvore, nome):
+    for no in arvore.body:
+        if isinstance(no, ast.Assign):
+            alvos = no.targets
+        elif isinstance(no, ast.AnnAssign):
+            alvos = [no.target]
+        else:
+            continue
+        for alvo in alvos:
+            if isinstance(alvo, ast.Name) and alvo.id == nome:
+                return True
+    return False
+
+
+def _importa_alembic(arvore):
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.Import):
+            if any(a.name == "alembic" or a.name.startswith("alembic.") for a in no.names):
+                return True
+        elif isinstance(no, ast.ImportFrom) and (no.module or "").startswith("alembic"):
+            return True
+    return False
+
+
+def _modulo_de_migracao_alembic(arvore):
+    """Migracao Alembic: par de topo upgrade()+downgrade() e revisao/op.
+
+    Exige as duas funcoes no nivel do modulo e pelo menos uma ancora de
+    Alembic (`revision` ou `op` como variavel de modulo, ou import de
+    `alembic`). Sem isso, um par upgrade/downgrade generico nao compra a
+    excecao — a trava e estreita de proposito.
+    """
+    nomes = set()
+    for no in arvore.body:
+        if isinstance(no, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            nomes.add(no.name)
+    if not {"upgrade", "downgrade"} <= nomes:
+        return False
+    return (
+        _tem_variavel_modulo(arvore, "revision")
+        or _tem_variavel_modulo(arvore, "op")
+        or _importa_alembic(arvore)
+    )
+
+
+def _escopo_downgrade_alembic(arvore, migracao):
+    """Nos estritamente dentro de `def downgrade(...)` de uma migracao.
+
+    Funcao auxiliar chamada de dentro de downgrade() fica FORA do conjunto:
+    o `USING (true)` dela nao ganha excecao, porque a excecao cobre so o
+    corpo que o rollback executa literalmente.
+    """
+    if not migracao:
+        return set()
+    escopo = set()
+    for no in arvore.body:
+        if isinstance(no, (ast.FunctionDef, ast.AsyncFunctionDef)) and no.name == "downgrade":
+            for sub in ast.walk(no):
+                escopo.add(id(sub))
+    return escopo
+
+
 def _op_execute(arvore):
+    migracao = _modulo_de_migracao_alembic(arvore)
+    downgrade = _escopo_downgrade_alembic(arvore, migracao)
     for no in ast.walk(arvore):
         if not (isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute)):
             continue
         if no.func.attr == "execute" and _nome_func(no.func.value) == "op" and no.args:
+            rollback = id(no) in downgrade
             for linha, codigo, sev, simbolo in _sql(_texto_sql(no.args[0])):
+                if rollback and codigo == "BYP-01":
+                    continue
                 yield (no.lineno + linha - 1, codigo, sev, simbolo)
 
 

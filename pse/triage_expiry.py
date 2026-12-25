@@ -1,6 +1,8 @@
 """TRI-01..03: vencimento de aceite de risco em triagem.yaml.
 
-  TRI-01 (high)     aceite sem data de revisao, malformada ou impossivel.
+  TRI-01 (high)     aceite sem data de revisao, malformada ou impossivel; e
+                    status de aceite fora do vocabulario canonico
+                    (review_status_unknown) — nao passa mudo.
   TRI-02 (critical) data de revisao vencida: o silenciamento e revogado.
   TRI-03 (warning)  vencimento dentro de --warn-days (informativo).
 
@@ -18,6 +20,21 @@ from pse.model import EntradaInvalida
 
 ARQUIVO_PADRAO = "triagem.yaml"
 STATUS_ACEITE = ("aceite_de_risco", "risk_accepted")
+# Um status que MENCIONA aceite/risco/excecao mas nao e o vocabulario canonico
+# e um aceite nao monitorado: nao pode passar mudo. Um status operacional
+# (aberto, corrigido, pendente) nao e aceite e segue ignorado.
+PISTAS_ACEITE = (
+    "aceite",
+    "aceit",
+    "risk_accepted",
+    "risk_accept",
+    "risco",
+    "excecao",
+    "exceção",
+    "exception",
+    "waiver",
+    "dispensa",
+)
 CHAVES_STATUS = ("status", "estado")
 CHAVES_DATA = ("revisar_ate", "review_due_at")
 CHAVES_LISTA = ("itens", "items", "triagem", "findings")
@@ -29,6 +46,10 @@ def _norm(valor):
     if not isinstance(valor, str):
         return ""
     return valor.strip().lower().replace("-", "_")
+
+
+def _parece_aceite(status):
+    return any(pista in status for pista in PISTAS_ACEITE)
 
 
 def _itens(texto, rel):
@@ -76,6 +97,8 @@ def avaliar(texto, rel, as_of, warn_days):
                 status = _norm(campos[chave])
                 break
         if status not in STATUS_ACEITE:
+            if status and _parece_aceite(status):
+                achados.append(AchadoExt(rel, linha, "TRI-01", "high", "review_status_unknown"))
             continue
         ref = ""
         for chave in CHAVES_REF:
