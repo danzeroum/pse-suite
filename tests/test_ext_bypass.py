@@ -106,6 +106,94 @@ def test_byp01_alembic_seguro_e_tests_ignorados(tmp_path):
     assert rodar(tmp_path, arquivos) == []
 
 
+MIGRACAO_UP_DOWN = [
+    "from alembic import op",
+    "revision = `001`",
+    "down_revision = None",
+    "",
+    "def upgrade():",
+    "    op.execute(`ALTER POLICY p ON t USING (tenant_id = current_setting(`app.tenant`))`)",
+    "",
+    "def downgrade():",
+    "    op.execute(`ALTER POLICY p ON t USING (true)`)",
+]
+
+
+def test_byp01_downgrade_de_migracao_alembic_nao_e_falso_positivo(tmp_path):
+    """O rollback fiel recria a policy antiga: dentro de downgrade() nao morde."""
+    assert rodar(tmp_path, {"migrations/versions/001.py": MIGRACAO_UP_DOWN}) == []
+
+
+def test_byp01_upgrade_com_using_true_continua_critico(tmp_path):
+    linhas = [
+        "from alembic import op",
+        "revision = `002`",
+        "",
+        "def upgrade():",
+        "    op.execute(`CREATE POLICY p ON t USING (true)`)",
+        "",
+        "def downgrade():",
+        "    op.execute(`DROP POLICY p ON t`)",
+    ]
+    achados = rodar(tmp_path, {"migrations/versions/002.py": linhas})
+    assert [(a.line, a.code, a.severity) for a in achados] == [(5, "BYP-01", "critical")]
+
+
+def test_byp01_funcao_auxiliar_chamada_de_downgrade_continua_critica(tmp_path):
+    """A excecao cobre so o corpo literal de downgrade(), nunca auxiliar."""
+    linhas = [
+        "from alembic import op",
+        "revision = `003`",
+        "",
+        "def upgrade():",
+        "    pass",
+        "",
+        "def _recria_policy():",
+        "    op.execute(`CREATE POLICY p ON t USING (true)`)",
+        "",
+        "def downgrade():",
+        "    _recria_policy()",
+    ]
+    achados = rodar(tmp_path, {"migrations/versions/003.py": linhas})
+    assert [(a.line, a.code, a.severity) for a in achados] == [(8, "BYP-01", "critical")]
+
+
+def test_byp01_downgrade_generico_sem_alembic_continua_critico(tmp_path):
+    """Par upgrade/downgrade sem ancora de Alembic nao compra a excecao."""
+    linhas = [
+        "def upgrade():",
+        "    pass",
+        "",
+        "def downgrade():",
+        "    op.execute(`CREATE POLICY p ON t USING (true)`)",
+    ]
+    achados = rodar(tmp_path, {"app/db.py": linhas})
+    assert [(a.line, a.code) for a in achados] == [(5, "BYP-01")]
+
+
+def test_byp01_downgrade_em_sql_puro_continua_critico(tmp_path):
+    linhas = ["ALTER POLICY p ON t USING (true);"]
+    achados = rodar(tmp_path, {"migrations/versions/004.sql": linhas})
+    assert [(a.line, a.code) for a in achados] == [(1, "BYP-01")]
+
+
+def test_byp01_downgrade_fora_do_modulo_alembic_no_nivel_de_modulo(tmp_path):
+    """USING (true) no nivel de modulo continua critico mesmo com downgrade()."""
+    linhas = [
+        "from alembic import op",
+        "revision = `005`",
+        "op.execute(`CREATE POLICY p ON t USING (true)`)",
+        "",
+        "def upgrade():",
+        "    pass",
+        "",
+        "def downgrade():",
+        "    pass",
+    ]
+    achados = rodar(tmp_path, {"migrations/versions/005.py": linhas})
+    assert [(a.line, a.code) for a in achados] == [(3, "BYP-01")]
+
+
 # ----------------------------------------------------------------- BYP-02
 
 PY_FLOAT_RUIM = [
