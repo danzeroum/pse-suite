@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.2 - Declaracao de BYP-01..05 no catalogo de checks
+
+### Alterado
+
+- `checks-catalog.yaml` declara os detectores `BYP-01..05`
+  (`bypass_scanners`) fora de `checks:`, com guarda de paridade entre o
+  catalogo e os detectores implementados. Sem mudanca de comportamento dos
+  detectores nem do laudo.
+
 ## 0.4.1 - Correcao do BYP-01 em downgrade() Alembic e diagnostico de TRI-01
 
 ### Corrigido
