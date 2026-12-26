@@ -577,3 +577,54 @@ def test_never_echo_ate_na_supressao_sem_motivo(tmp_path):
     linhas = ["p = ArgumentParser()  # pse-ignore: BYP-04 reason=", "chave = `SEGREDO-CHAVE-333`"]
     achados = rodar(tmp_path, {"app/a.py": linhas})
     assert "SEGREDO-CHAVE-333" not in json.dumps([a.to_dict() for a in achados])
+
+
+# ------------------------------------------------- paridade com o catalogo
+def _byp_declarados():
+    from pathlib import Path
+
+    import yaml
+
+    from pse import catalogo
+
+    texto = Path(catalogo._ARQUIVO).read_text(encoding="utf-8")
+    return yaml.safe_load(texto).get("bypass_checks", {})
+
+
+def _byp_implementados():
+    import ast
+    import re
+    from pathlib import Path
+
+    fonte = Path(byp.__file__).read_text(encoding="utf-8")
+    codigos = set()
+    for no in ast.walk(ast.parse(fonte)):
+        if isinstance(no, ast.Constant) and isinstance(no.value, str):
+            if re.fullmatch(r"BYP-[0-9]{2}", no.value):
+                codigos.add(no.value)
+    return codigos
+
+
+def test_byp_paridade_codigo_e_catalogo():
+    implementados = _byp_implementados()
+    declarados = set(_byp_declarados())
+    assert implementados == {f"BYP-0{i}" for i in range(1, 6)}
+    assert implementados - declarados == set(), "BYP sem entrada no catalogo"
+    assert declarados - implementados == set(), "BYP no catalogo sem detector"
+
+
+def test_byp_entradas_seguem_o_padrao_do_catalogo():
+    from pse import catalogo
+
+    campos = {"pack", "domain", "titulo", "capability", "base_legal", "modo", "status"}
+    caps = set()
+    for cid, m in _byp_declarados().items():
+        assert set(m) == campos, cid
+        assert m["status"] == catalogo.IMPLEMENTADO, cid
+        assert m["pack"] in catalogo.PREFIXO_DO_PILAR, cid
+        assert m["capability"].split(".")[0] == m["pack"], cid
+        assert set(m["domain"]) <= set(catalogo.DOMINIOS), cid
+        caps.add(m["capability"])
+    assert len(caps) == len(_byp_declarados()), "capability duplicada"
+    assert not caps & set(catalogo.capabilities().values())
+    assert not [c for c in catalogo.CATALOGO if c.startswith("BYP-")]

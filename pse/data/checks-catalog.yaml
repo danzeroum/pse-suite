@@ -1415,3 +1415,50 @@ checks:
               auditoria.registrar(purpose=finalidade)
               return repositorio.listar()
       espera_severidade: ALTO
+
+# ================================================================ extensoes v0.4.0
+# Detectores BYP-01..05 (pse/bypass_scanners.py). Ficam FORA de `checks:` de
+# proposito: o prefixo BYP nao e de pilar (P/S/E), nao sao checks registrados no
+# engine e nao entram nos 58 do catalogo. Mesmos campos de um check; a paridade
+# com bypass_scanners.py e travada em tests/test_catalogo_bypass.py.
+bypass_checks:
+  BYP-01:
+    pack: security
+    domain: [data]
+    titulo: Policy de RLS com USING (true) em SQL ou op.execute
+    capability: security.bypass-policy-using-true
+    base_legal: LGPD Art. 46
+    modo: inventory
+    status: implementado
+  BYP-02:
+    pack: security
+    domain: [data]
+    titulo: Tipo float/REAL/DOUBLE PRECISION em campo financeiro ou de cota
+    capability: security.bypass-float-financial
+    base_legal: LGPD Art. 46
+    modo: inventory
+    status: implementado
+  BYP-03:
+    pack: security
+    domain: [api]
+    titulo: Credencial ou sessao do banco operacional em rota publica
+    capability: security.bypass-ops-session-public-route
+    base_legal: LGPD Art. 46
+    modo: inventory
+    status: implementado
+  BYP-04:
+    pack: security
+    domain: [backend]
+    titulo: ArgumentParser ou add_parser sem allow_abbrev=False
+    capability: security.bypass-argparse-abbrev
+    base_legal: LGPD Art. 46
+    modo: inventory
+    status: implementado
+  BYP-05:
+    pack: privacy
+    domain: [backend]
+    titulo: Log ou print recebendo identificador sensivel
+    capability: privacy.bypass-log-sensitive-identifier
+    base_legal: LGPD Art. 46
+    modo: inventory
+    status: implementado
